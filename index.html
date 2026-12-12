@@ -62,7 +62,7 @@ const games=[
 ];
 
 
-let profile=null;try{profile=JSON.parse(localStorage.getItem('bioProfile')||'null')}catch(e){}function openProfile(){
+let profile=null;try{profile=JSON.parse(localStorage.getItem('bioProfile')||'null')}catch(e){}if(profile){try{const visits=JSON.parse(localStorage.getItem('bioVisits')||'[]');visits.push({name:profile.name,email:profile.email,startedAt:new Date().toISOString()});localStorage.setItem('bioVisits',JSON.stringify(visits))}catch(e){}}function openProfile(){
  const box=document.getElementById('gameBox');
  box.innerHTML='<div class="boxhead"><div><div class="eyebrow">HỒ SƠ HỌC SINH</div><h2 id="gameTitle">Thông tin người học</h2></div><button class="close" type="button" onclick="closeGame()" aria-label="Đóng">×</button></div><form id="profileForm"><label>Họ và tên<input id="studentName" required maxlength="80" placeholder="Nhập họ tên"></label><label>Email<input id="studentEmail" type="email" required maxlength="160" placeholder="ten@example.com"></label><p class="note">Hồ sơ và lịch sử học được lưu trên thiết bị này; trang quản trị chỉ xem dữ liệu trong cùng trình duyệt.</p><button class="primary" type="submit">Lưu hồ sơ</button></form>';
  document.getElementById('studentName').value=profile?.name||'';
