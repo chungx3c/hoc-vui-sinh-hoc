@@ -43,6 +43,13 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - Phần lưu kết quả cuối lượt câu cá vẫn ở `legacy-app.js` vì dùng chung hồ sơ, tiến độ và lịch sử.
 - Câu hỏi ghép cặp/ô chữ được chuyển nguyên cấu trúc dữ liệu, không thay nội dung.
 
+## Kiểm tra kỹ thuật hiện tại
+
+- Đã kiểm tra cú pháp JavaScript cho các tệp legacy và các module dữ liệu/controller; tất cả đều phân tích cú pháp thành công.
+- Đã khởi tạo thử module ngân hàng câu hỏi độc lập: 12 nhóm chủ đề, tổng cộng 147 câu hỏi; cấu trúc câu hỏi và chỉ số đáp án đúng đều hợp lệ theo kiểm tra dữ liệu.
+- Đã kiểm tra thứ tự nạp các script trong `index.html` và xác nhận các hàm điều khiển trò chơi được định nghĩa duy nhất trong module tương ứng.
+- Đây là kiểm tra tĩnh và kiểm tra cấu trúc dữ liệu trong môi trường JavaScript; chưa thay thế kiểm thử tương tác thực tế trên trình duyệt.
+
 ## Kế hoạch tiếp theo
 
 - Giai đoạn 1: hoàn thiện khung PRO và tách từng trò chơi khỏi tệp HTML lớn; tiếp tục kiểm thử tương tác cả năm trò chơi.
