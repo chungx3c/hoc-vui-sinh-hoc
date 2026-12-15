@@ -37,13 +37,14 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 - `assets/js/games/matching-data.js`: dữ liệu trò chơi ghép cặp và ô chữ, được nạp trước `legacy-app.js`.
 - `assets/js/games/fishing-controller.js`: bộ điều khiển trò chơi câu cá, gồm cảnh hồ, phát hiện cá chạm lưỡi câu, câu hỏi và xử lý trả lời; được nạp trước `legacy-app.js`.
+- `assets/js/games/quiz-controller.js`: bộ điều khiển câu hỏi trắc nghiệm, hiển thị câu hỏi, xử lý đáp án và chuyển câu; được nạp trước `legacy-app.js`.
 - Các controller vẫn dùng classic script và chia sẻ trạng thái/hàm tiện ích toàn cục với `legacy-app.js` để bảo toàn các nút `onclick` và luồng hiện tại; chưa chuyển sang ES modules.
 - Phần lưu kết quả cuối lượt câu cá vẫn ở `legacy-app.js` vì dùng chung hồ sơ, tiến độ và lịch sử.
 - Câu hỏi ghép cặp/ô chữ được chuyển nguyên cấu trúc dữ liệu, không thay nội dung.
 
 ## Kế hoạch tiếp theo
 
-- Giai đoạn 1: hoàn thiện khung PRO và tách từng trò chơi khỏi tệp HTML lớn.
+- Giai đoạn 1: hoàn thiện khung PRO và tách từng trò chơi khỏi tệp HTML lớn; tiếp tục kiểm thử tương tác cả năm trò chơi.
 - Giai đoạn 2: chuẩn hóa học liệu, câu hỏi và kết quả.
 - Giai đoạn 3: thiết kế tài khoản, vai trò và quản lý lớp.
 - Giai đoạn 4: tích hợp Firebase Authentication/Firestore, bảo mật và thống kê.
