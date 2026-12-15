@@ -32,6 +32,9 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 ## Module trò chơi
 
+- `assets/js/games/matching-controller.js`: bộ điều khiển ghép cặp và ô chữ được tách khỏi tệp legacy; vẫn dùng classic script để tương thích các nút `onclick` hiện tại.
+
+
 - `assets/js/games/matching-data.js`: dữ liệu trò chơi ghép cặp và ô chữ, được nạp trước `legacy-app.js`.
 - Bộ điều khiển và trạng thái chơi vẫn dùng chung trong `legacy-app.js` để bảo toàn luồng hiện tại; chưa tách bộ điều khiển thành ES modules.
 - Câu hỏi ghép cặp/ô chữ được chuyển nguyên cấu trúc dữ liệu, không thay nội dung.
