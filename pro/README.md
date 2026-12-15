@@ -36,7 +36,9 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 
 - `assets/js/games/matching-data.js`: dữ liệu trò chơi ghép cặp và ô chữ, được nạp trước `legacy-app.js`.
-- Bộ điều khiển và trạng thái chơi vẫn dùng chung trong `legacy-app.js` để bảo toàn luồng hiện tại; chưa tách bộ điều khiển thành ES modules.
+- `assets/js/games/fishing-controller.js`: bộ điều khiển trò chơi câu cá, gồm cảnh hồ, phát hiện cá chạm lưỡi câu, câu hỏi và xử lý trả lời; được nạp trước `legacy-app.js`.
+- Các controller vẫn dùng classic script và chia sẻ trạng thái/hàm tiện ích toàn cục với `legacy-app.js` để bảo toàn các nút `onclick` và luồng hiện tại; chưa chuyển sang ES modules.
+- Phần lưu kết quả cuối lượt câu cá vẫn ở `legacy-app.js` vì dùng chung hồ sơ, tiến độ và lịch sử.
 - Câu hỏi ghép cặp/ô chữ được chuyển nguyên cấu trúc dữ liệu, không thay nội dung.
 
 ## Kế hoạch tiếp theo
