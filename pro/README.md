@@ -30,6 +30,12 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 3. Chuẩn hóa mô hình dữ liệu và quy tắc quyền trước khi kết nối Firebase.
 4. Chỉ chuyển dữ liệu cục bộ lên máy chủ khi có cơ chế đồng ý, xác thực và bảo vệ dữ liệu phù hợp.
 
+## Module trò chơi
+
+- `assets/js/games/matching-data.js`: dữ liệu trò chơi ghép cặp và ô chữ, được nạp trước `legacy-app.js`.
+- Bộ điều khiển và trạng thái chơi vẫn dùng chung trong `legacy-app.js` để bảo toàn luồng hiện tại; chưa tách bộ điều khiển thành ES modules.
+- Câu hỏi ghép cặp/ô chữ được chuyển nguyên cấu trúc dữ liệu, không thay nội dung.
+
 ## Kế hoạch tiếp theo
 
 - Giai đoạn 1: hoàn thiện khung PRO và tách từng trò chơi khỏi tệp HTML lớn.
