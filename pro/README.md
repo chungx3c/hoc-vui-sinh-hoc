@@ -36,6 +36,7 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 
 - `assets/js/games/matching-data.js`: dữ liệu trò chơi ghép cặp và ô chữ, được nạp trước `legacy-app.js`.
+- `assets/js/games/question-bank.js`: ngân hàng câu hỏi theo chủ đề Sinh học, giữ nguyên cấu trúc mảng câu hỏi bốn thành phần; được nạp trước `legacy-app.js`.
 - `assets/js/games/fishing-controller.js`: bộ điều khiển trò chơi câu cá, gồm cảnh hồ, phát hiện cá chạm lưỡi câu, câu hỏi và xử lý trả lời; được nạp trước `legacy-app.js`.
 - `assets/js/games/quiz-controller.js`: bộ điều khiển câu hỏi trắc nghiệm, hiển thị câu hỏi, xử lý đáp án và chuyển câu; được nạp trước `legacy-app.js`.
 - Các controller vẫn dùng classic script và chia sẻ trạng thái/hàm tiện ích toàn cục với `legacy-app.js` để bảo toàn các nút `onclick` và luồng hiện tại; chưa chuyển sang ES modules.
