@@ -8,3 +8,22 @@
 @media(max-width:900px){.exam-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.exam-form{grid-template-columns:1fr}.exam-form-actions,.exam-submit-bar,.exam-attempt-head{align-items:stretch;flex-direction:column}.exam-options{grid-template-columns:1fr}.exam-clock-wrap{align-self:flex-start}.exam-result-actions{flex-direction:column}.exam-result-actions button{width:100%}}
 @media print{.sidebar,.topbar,.mobile-scrim,.exam-submit-bar,.exam-result-actions{display:none!important}.main-area{margin:0}.content{max-width:none;padding:0}.exam-review-item{break-inside:avoid}.exam-result-hero{border:0}}
+
+/* Soạn bài giao - bản nháp cục bộ */
+.teacher-form input{width:100%;border:1px solid #dce7df;border-radius:9px;background:#fbfdfb;padding:11px;color:#25483a;font:inherit;font-size:11px;box-sizing:border-box}
+.teacher-form label{display:grid;gap:7px;font-size:10px;font-weight:700;color:#526d61}
+.assignment-list{display:grid;margin-top:12px}
+.assignment-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-top:1px solid #edf1ee}
+.assignment-main{display:grid;gap:5px;min-width:0}
+.assignment-main b{font-size:11px;color:#294c3d}
+.assignment-main small{font-size:9px;color:#829188;line-height:1.5}
+.assignment-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.assignment-actions button{padding:8px 10px;font-size:9px}
+.danger-button{border:0;border-radius:8px;background:#fff0ed;color:#a94c3b;font-size:17px;cursor:pointer;min-width:30px;min-height:30px}
+.assignment-preview{margin-top:18px}
+.assignment-question-list{display:grid;gap:10px;margin-top:14px}
+.assignment-question-list article{border:1px solid #e7ece8;border-radius:10px;padding:13px}
+.assignment-question-list article>b{font-size:11px;line-height:1.7;color:#294c3d}
+.assignment-question-list ol{font-size:10px;line-height:1.8;color:#61756a}
+.assignment-question-list p,.assignment-question-list small{font-size:10px;line-height:1.7;color:#61756a}
+@media(max-width:650px){.assignment-row{align-items:flex-start;flex-direction:column}.assignment-actions{flex-wrap:wrap}.assignment-actions button{flex:1}.teacher-form{grid-template-columns:1fr}}
