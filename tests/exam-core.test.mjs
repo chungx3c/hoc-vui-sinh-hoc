@@ -26,7 +26,7 @@ test("formatTime clamps negative values and formats minutes",()=>{
 });
 
 test("scoreQuestions counts correct, answered and unanswered",()=>{
-  const result=scoreQuestions(pool.slice(0,3),{"q-0":0,"q-1":0,"q-2":1});
+  const result=scoreQuestions(pool.slice(0,3),{"q-0":0,"q-1":1,"q-2":1});
   assert.deepEqual(result,{correct:2,answered:3,total:3,unanswered:0});
 });
 
