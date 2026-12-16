@@ -16,6 +16,8 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - `assets/css/pro.css`: giao diện responsive.
 - `assets/js/app.js`: điều hướng và trạng thái các phân hệ.
 - `assets/js/exam-core.mjs`: logic thuần cho đảo câu, chọn câu, tính điểm và tạo kết quả; tách riêng để kiểm thử tự động.
+- `assets/js/permissions.mjs`: ma trận vai trò và các hàm kiểm tra quyền ở mức giao diện; không thay thế Firebase Security Rules.
+- `docs/data-model-v1.md`: mô hình dữ liệu, vai trò, luồng giao bài/làm bài và checklist bảo mật Firestore.
 
 ## Trạng thái hiện tại
 
@@ -77,11 +79,25 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - Chạy tại thư mục gốc bằng lệnh: `node --test tests/exam-core.test.mjs`.
 - Đây là kiểm thử logic độc lập; chưa thay thế kiểm thử giao diện trên Chrome.
 
+## Mô hình dữ liệu và phân quyền (thiết kế v1)
+
+- Định nghĩa ba vai trò `admin`, `teacher`, `student` cùng quyền tương ứng.
+- Mô hình hóa users, schools, classes, memberships, questions, assignments, assignment items, answer keys, attempts, responses và audit logs.
+- Tách dữ liệu đề học sinh khỏi đáp án/giải thích; điểm chính thức chỉ được backend tin cậy ghi.
+- `permissions.mjs` chỉ hỗ trợ ẩn/hiện và kiểm tra luồng giao diện. Không dùng nó để bảo vệ dữ liệu; phải có Firestore Security Rules và Cloud Functions kiểm soát ở server.
+- Chưa cấu hình Firebase, chưa thu thập dữ liệu học sinh và chưa triển khai tài khoản thật.
+
+## Kiểm thử quyền giao diện
+
+- `tests/permissions.test.mjs` kiểm tra ma trận vai trò, quyền quản lý lớp, phạm vi xem bài làm và quyền chỉnh điểm.
+- Chạy bằng: `node --test tests/permissions.test.mjs`.
+- Đây là kiểm thử logic phía client, không phải kiểm thử bảo mật Firebase.
+
 ## Kế hoạch tiếp theo
 
 - Giai đoạn 1: tiếp tục tách phần dữ liệu và kiểm thử tương tác cả năm trò chơi; chưa thay đổi trang đang phát hành.
 - Giai đoạn 2: xây dựng công cụ tạo đề kiểm tra từ ngân hàng câu hỏi chuẩn hóa; tiếp tục bổ sung phân loại độ khó/cấp độ tư duy sau khi rà soát nội dung.
-- Giai đoạn 3: thiết kế tài khoản, vai trò và quản lý lớp; chuyển bản nháp thành bài giao trực tuyến sau khi có backend.
+- Giai đoạn 3: hoàn thiện Firestore Security Rules và kiểm thử bằng Firebase Emulator; sau đó mới xây luồng tài khoản, vai trò, lớp và giao bài trực tuyến.
 - Giai đoạn 4: tích hợp Firebase Authentication/Firestore, bảo mật và thống kê.
 
 Bộ PRO vẫn là trang thử nghiệm riêng, chưa được nối vào trang chủ đang phát hành; việc đưa PRO thành trang mặc định cần kiểm thử và phê duyệt riêng.
