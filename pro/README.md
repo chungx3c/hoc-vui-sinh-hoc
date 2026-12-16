@@ -1,4 +1,4 @@
-# Học Vui Sinh Học PRO — bộ khung giao diện 0.1
+# Học Vui Sinh Học PRO — bộ khung giao diện 0.2
 
 Đây là bộ khung giao diện PRO được bổ sung theo hướng **nâng cấp từng bước, không thay thế hoặc xóa kho học liệu đang hoạt động**.
 
@@ -15,6 +15,7 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - `index.html`: khung ứng dụng, menu và các khu vực tổng quan.
 - `assets/css/pro.css`: giao diện responsive.
 - `assets/js/app.js`: điều hướng và trạng thái các phân hệ.
+- `assets/js/exam-core.mjs`: logic thuần cho đảo câu, chọn câu, tính điểm và tạo kết quả; tách riêng để kiểm thử tự động.
 
 ## Trạng thái hiện tại
 
@@ -61,6 +62,13 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - PRO nạp các module dữ liệu hiện có từ thư mục gốc; không nhân bản ngân hàng câu hỏi.
 - Kết quả dùng `localStorage` trên trình duyệt hiện tại, chưa đồng bộ, chưa có xác thực hoặc chức năng giáo viên giao bài. Không dùng dữ liệu này làm điểm chính thức.
 - Câu hỏi được lấy từ ngân hàng hiện có; các trường độ khó/cấp độ tư duy chưa được phân loại.
+
+## Kiểm thử tự động bộ tạo đề
+
+- `tests/exam-core.test.mjs` dùng test runner tích hợp của Node.js, không cần cài thư viện bên ngoài.
+- Bao phủ đảo câu không làm thay đổi dữ liệu nguồn, giới hạn số câu, định dạng đồng hồ, tính điểm, đáp án không hợp lệ và trạng thái tự nộp khi hết giờ.
+- Chạy tại thư mục gốc bằng lệnh: `node --test tests/exam-core.test.mjs`.
+- Đây là kiểm thử logic độc lập; chưa thay thế kiểm thử giao diện trên Chrome.
 
 ## Kế hoạch tiếp theo
 
