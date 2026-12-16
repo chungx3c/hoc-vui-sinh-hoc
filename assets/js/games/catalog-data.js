@@ -24,7 +24,6 @@ const syllabus={
 ['Sinh thái học quần xã và hệ sinh thái',['Quần xã sinh vật','Hệ sinh thái','Trao đổi vật chất và chuyển hóa năng lượng','Diễn thế sinh thái','Sinh quyển và chu trình sinh địa hóa']],
 ['Phục hồi, bảo tồn và phát triển bền vững',['Sinh thái học phục hồi và bảo tồn đa dạng sinh vật','Phát triển bền vững']]]};
 
-const bank15 = window.bioQuestionBank;
 const games=[
 {id:'cell',grade:'Lớp 10',topic:'Tế bào',icon:'🔬',color:'#e8f4dc',title:'Thám tử tế bào',desc:'Khám phá bào quan và chức năng qua các câu hỏi nhanh.',time:'4 phút',questions:[['Bào quan nào là nơi diễn ra phần lớn quá trình hô hấp tế bào?',['Ribosome','Ty thể','Bộ máy Golgi','Lục lạp'],1,'Ty thể là nơi diễn ra phần lớn quá trình hô hấp tế bào, tạo ATP.'],['Thành phần nào kiểm soát việc trao đổi chất ra vào tế bào?',['Màng sinh chất','Thành tế bào','Nhân tế bào','Không bào'],0,'Màng sinh chất có tính thấm chọn lọc, điều hòa trao đổi chất.'],['Ribosome đảm nhiệm chức năng chính nào?',['Tổng hợp protein','Quang hợp','Tạo lipid màng','Phân giải glucose'],0,'Ribosome là nơi tổng hợp chuỗi polypeptide.']]},
 {id:'enzyme',grade:'Lớp 10',topic:'Chuyển hóa',icon:'⚗️',color:'#fff1d9',title:'Phòng thí nghiệm enzyme',desc:'Tìm hiểu enzyme, cơ chất và các yếu tố ảnh hưởng hoạt tính.',time:'4 phút',questions:[['Enzyme làm tăng tốc độ phản ứng bằng cách nào?',['Tăng năng lượng hoạt hóa','Giảm năng lượng hoạt hóa','Làm phản ứng tỏa nhiệt hơn','Thay đổi sản phẩm cuối'],1,'Enzyme làm giảm năng lượng hoạt hóa của phản ứng.'],['Cơ chất gắn với enzyme tại vị trí nào?',['Trung tâm hoạt động','Màng tế bào','Nhân','Ribosome'],0,'Cơ chất gắn đặc hiệu với trung tâm hoạt động của enzyme.'],['Nhiệt độ quá cao thường ảnh hưởng enzyme ra sao?',['Tăng hoạt tính mãi mãi','Làm biến tính cấu trúc','Không ảnh hưởng','Tạo thêm cơ chất'],1,'Nhiệt độ quá cao có thể làm biến tính protein enzyme.']]},
@@ -40,7 +39,7 @@ const games=[
 {id:'cellcycle',grade:'Lớp 10',topic:'Tế bào',icon:'🔄',color:'#e9f3dc',title:'Vòng quay tế bào',desc:'Đi qua chu kì tế bào, nguyên phân và các điểm kiểm soát.',time:'3 phút',questions:[['DNA nhân đôi chủ yếu ở pha nào của chu kì tế bào?',['G1','S','G2','M'],1,'Pha S là giai đoạn tổng hợp, nhân đôi DNA.'],['Kết quả nguyên phân từ một tế bào mẹ thường là gì?',['Hai tế bào con có bộ gene cơ bản giống nhau','Bốn giao tử đơn bội','Một tế bào lớn gấp đôi','Hai tế bào luôn khác bộ gene'],0,'Nguyên phân tạo hai tế bào con, thường giữ nguyên số lượng nhiễm sắc thể.'],['Thoi phân bào giúp thực hiện việc gì?',['Phân li nhiễm sắc thể','Tổng hợp glucose','Phiên mã mRNA','Tạo màng sinh chất mới duy nhất'],0,'Thoi phân bào gắn và hỗ trợ phân li nhiễm sắc thể.']]}
 ];
 
-for(const g of games){if(bank15[g.id])g.questions.push(...bank15[g.id]);}
+for(const g of games){if(window.bioQuestionBank[g.id])g.questions.push(...window.bioQuestionBank[g.id]);}
 const fishingQuestions=games.flatMap(g=>g.questions.map(q=>[q[0],q[1],q[2],`${q[3]} · Ôn từ bài ${g.title}.`]));
 games.push({id:'fishing',grade:'Tất cả khối',topic:'Ôn tập tổng hợp',icon:'🎣',color:'#dff3fa',title:'Câu cá học bài nhanh thuộc',desc:'Đứng trên bờ thả câu xuống hồ, trả lời câu hỏi để nhận quà và lên cấp. Sai một câu là kết thúc lượt.',time:'5 phút',mode:'fishing',questions:fishingQuestions});
 games.push(...window.bioMatchingGames);
