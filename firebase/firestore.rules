@@ -81,8 +81,9 @@ service cloud.firestore {
     }
 
     match /questions/{questionId} {
-      allow read: if isAdmin()
-        || (hasActiveProfile() && resource.data.status == 'published');
+      // Canonical question documents may contain answer/explanation fields.
+      // Keep the bank admin-only; students receive sanitized assignment items.
+      allow read: if isAdmin();
       allow write: if false;
     }
 
