@@ -54,6 +54,13 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - Đã chuẩn hóa dữ liệu câu hỏi thành các bản ghi có ID ổn định và metadata lớp/chủ đề; giữ nguyên dữ liệu nguồn legacy. Phân loại mức độ khó và cấp độ tư duy chưa được tự động suy đoán.
 - Đây là kiểm tra tĩnh và kiểm tra cấu trúc dữ liệu trong môi trường JavaScript; chưa thay thế kiểm thử tương tác thực tế trên trình duyệt.
 
+## Bộ tạo đề kiểm tra (bản thử nghiệm)
+
+- `pro/assets/js/exam-builder.js`: tạo đề ngẫu nhiên theo lớp/chủ đề, số câu và thời gian; làm bài, đếm ngược, chấm điểm, giải thích đáp án, in kết quả và lưu lịch sử cục bộ.
+- PRO nạp các module dữ liệu hiện có từ thư mục gốc; không nhân bản ngân hàng câu hỏi.
+- Kết quả dùng `localStorage` trên trình duyệt hiện tại, chưa đồng bộ, chưa có xác thực hoặc chức năng giáo viên giao bài. Không dùng dữ liệu này làm điểm chính thức.
+- Câu hỏi được lấy từ ngân hàng hiện có; các trường độ khó/cấp độ tư duy chưa được phân loại.
+
 ## Kế hoạch tiếp theo
 
 - Giai đoạn 1: tiếp tục tách phần dữ liệu và kiểm thử tương tác cả năm trò chơi; chưa thay đổi trang đang phát hành.
