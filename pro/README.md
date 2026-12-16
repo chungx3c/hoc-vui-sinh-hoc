@@ -21,7 +21,8 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 - Đã có: khung giao diện, điều hướng, tổng quan lộ trình, liên kết quay lại kho học liệu/trò chơi cũ.
 - Đã có bản thử nghiệm: tạo đề ngẫu nhiên theo lớp/chủ đề, làm bài có đếm giờ, chấm điểm, giải thích và lịch sử cục bộ.
-- Chưa có: xác thực, hồ sơ học sinh thực, tài khoản giáo viên, quản lý lớp, giao bài tập trung, bảng xếp hạng thật, Firebase và quản trị tập trung.
+- Đã có bản nháp: giáo viên có thể soạn đề theo lớp/chủ đề, đặt thời lượng/hạn hoàn thành, xem trước, lưu JSON và quản lý tối đa 100 bản nháp cục bộ.
+- Chưa có: xác thực, hồ sơ học sinh thực, tài khoản giáo viên, quản lý lớp trực tuyến, giao bài tập trung, mã tham gia, thu bài, bảng xếp hạng thật, Firebase và quản trị tập trung.
 - Không sử dụng dữ liệu mẫu để giả lập điểm số hoặc số lượng người học.
 - Không yêu cầu người học nhập mật khẩu trong bản xem thử.
 
@@ -63,6 +64,12 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - Kết quả dùng `localStorage` trên trình duyệt hiện tại, chưa đồng bộ, chưa có xác thực hoặc chức năng giáo viên giao bài. Không dùng dữ liệu này làm điểm chính thức.
 - Câu hỏi được lấy từ ngân hàng hiện có; các trường độ khó/cấp độ tư duy chưa được phân loại.
 
+## Soạn bài giao cho giáo viên (bản thử nghiệm)
+
+- `assets/js/teacher-assignments.js`: tạo và quản lý bản nháp bài kiểm tra; chọn lớp, chủ đề, số câu, thời lượng, hạn hoàn thành; xem trước đáp án và xuất bản sao JSON.
+- Bản nháp lưu tại `localStorage` trên trình duyệt hiện tại. Đây chưa phải chức năng giao bài trực tuyến: không có mã tham gia, danh sách học sinh, đồng bộ thiết bị, thu bài hoặc chấm bài tập trung.
+- JSON xuất ra chứa đáp án và giải thích; chỉ dùng làm bản lưu cho giáo viên, không gửi trực tiếp cho học sinh.
+
 ## Kiểm thử tự động bộ tạo đề
 
 - `tests/exam-core.test.mjs` dùng test runner tích hợp của Node.js, không cần cài thư viện bên ngoài.
@@ -74,7 +81,7 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 - Giai đoạn 1: tiếp tục tách phần dữ liệu và kiểm thử tương tác cả năm trò chơi; chưa thay đổi trang đang phát hành.
 - Giai đoạn 2: xây dựng công cụ tạo đề kiểm tra từ ngân hàng câu hỏi chuẩn hóa; tiếp tục bổ sung phân loại độ khó/cấp độ tư duy sau khi rà soát nội dung.
-- Giai đoạn 3: thiết kế tài khoản, vai trò và quản lý lớp.
+- Giai đoạn 3: thiết kế tài khoản, vai trò và quản lý lớp; chuyển bản nháp thành bài giao trực tuyến sau khi có backend.
 - Giai đoạn 4: tích hợp Firebase Authentication/Firestore, bảo mật và thống kê.
 
 Bộ PRO vẫn là trang thử nghiệm riêng, chưa được nối vào trang chủ đang phát hành; việc đưa PRO thành trang mặc định cần kiểm thử và phê duyệt riêng.
