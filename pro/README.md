@@ -36,7 +36,8 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 
 - `assets/js/games/matching-data.js`: dữ liệu trò chơi ghép cặp và ô chữ, được nạp trước `legacy-app.js`.
-- `assets/js/games/question-bank.js`: ngân hàng câu hỏi theo chủ đề Sinh học, giữ nguyên cấu trúc mảng câu hỏi bốn thành phần; được nạp trước `legacy-app.js`.
+- `assets/js/games/question-bank.js`: ngân hàng câu hỏi theo chủ đề Sinh học, giữ nguyên cấu trúc mảng câu hỏi bốn thành phần.
+- `assets/js/games/catalog-data.js`: danh mục chương trình học và dữ liệu trò chơi; ghép dữ liệu ngân hàng câu hỏi, tạo bộ câu hỏi tổng hợp cho trò chơi câu cá và nối các trò chơi ghép cặp/ô chữ trước khi `legacy-app.js` khởi chạy.
 - `assets/js/games/fishing-controller.js`: bộ điều khiển trò chơi câu cá, gồm cảnh hồ, phát hiện cá chạm lưỡi câu, câu hỏi và xử lý trả lời; được nạp trước `legacy-app.js`.
 - `assets/js/games/quiz-controller.js`: bộ điều khiển câu hỏi trắc nghiệm, hiển thị câu hỏi, xử lý đáp án và chuyển câu; được nạp trước `legacy-app.js`.
 - Các controller vẫn dùng classic script và chia sẻ trạng thái/hàm tiện ích toàn cục với `legacy-app.js` để bảo toàn các nút `onclick` và luồng hiện tại; chưa chuyển sang ES modules.
@@ -46,13 +47,14 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 ## Kiểm tra kỹ thuật hiện tại
 
 - Đã kiểm tra cú pháp JavaScript cho các tệp legacy và các module dữ liệu/controller; tất cả đều phân tích cú pháp thành công.
+- Danh mục chương trình học và dữ liệu trò chơi đã được tách sang `catalog-data.js`; `legacy-app.js` chỉ giữ phần hiển thị, hồ sơ, điều phối phiên chơi và lưu kết quả.
 - Đã khởi tạo thử module ngân hàng câu hỏi độc lập: 12 nhóm chủ đề, tổng cộng 147 câu hỏi; cấu trúc câu hỏi và chỉ số đáp án đúng đều hợp lệ theo kiểm tra dữ liệu.
 - Đã kiểm tra thứ tự nạp các script trong `index.html` và xác nhận các hàm điều khiển trò chơi được định nghĩa duy nhất trong module tương ứng.
 - Đây là kiểm tra tĩnh và kiểm tra cấu trúc dữ liệu trong môi trường JavaScript; chưa thay thế kiểm thử tương tác thực tế trên trình duyệt.
 
 ## Kế hoạch tiếp theo
 
-- Giai đoạn 1: hoàn thiện khung PRO và tách từng trò chơi khỏi tệp HTML lớn; tiếp tục kiểm thử tương tác cả năm trò chơi.
+- Giai đoạn 1: tiếp tục tách phần dữ liệu và kiểm thử tương tác cả năm trò chơi; chưa thay đổi trang đang phát hành.
 - Giai đoạn 2: chuẩn hóa học liệu, câu hỏi và kết quả.
 - Giai đoạn 3: thiết kế tài khoản, vai trò và quản lý lớp.
 - Giai đoạn 4: tích hợp Firebase Authentication/Firestore, bảo mật và thống kê.
