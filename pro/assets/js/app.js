@@ -38,4 +38,6 @@ document.querySelectorAll("[data-grade]").forEach(el=>el.addEventListener("click
 menuToggle.addEventListener("click",()=>{const open=sidebar.classList.toggle("open");scrim.style.display=open?"block":"none";menuToggle.setAttribute("aria-expanded",String(open));});
 scrim.addEventListener("click",closeMenu);
 const initial=location.hash.slice(1);
-if(initial&&labels[initial]) showView(initial);
+// Trang tổng quan đã được render sẵn trong HTML; không gọi showView() ở lần tải đầu
+// để tránh vòng lặp reload khi URL đang có hash #tong-quan.
+if(initial&&labels[initial]&&initial!=="tong-quan") showView(initial);
