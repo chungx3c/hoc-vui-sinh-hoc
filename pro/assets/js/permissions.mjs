@@ -18,6 +18,3 @@ export function canReadAttempt(actor,attempt,classRecord=null){
   if(actor.role==="student")return attempt.studentUid===actor.uid&&hasPermission(actor.role,"attempts.read_self");
   return actor.role==="teacher"&&hasPermission(actor.role,"attempts.read_assigned_class")&&Boolean(classRecord)&&canManageClass(actor,classRecord)&&attempt.classId===classRecord.id;
 }
-export function canEditAttemptScore(actor){
-  return Boolean(actor&&actor.role==="admin"&&hasPermission(actor.role,"attempts.read_school"));
-}
