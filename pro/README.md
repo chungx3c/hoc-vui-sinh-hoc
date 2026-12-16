@@ -19,7 +19,8 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 ## Trạng thái hiện tại
 
 - Đã có: khung giao diện, điều hướng, tổng quan lộ trình, liên kết quay lại kho học liệu/trò chơi cũ.
-- Chưa có: xác thực, hồ sơ học sinh thực, tài khoản giáo viên, quản lý lớp, bài kiểm tra tập trung, bảng xếp hạng thật, Firebase và quản trị tập trung.
+- Đã có bản thử nghiệm: tạo đề ngẫu nhiên theo lớp/chủ đề, làm bài có đếm giờ, chấm điểm, giải thích và lịch sử cục bộ.
+- Chưa có: xác thực, hồ sơ học sinh thực, tài khoản giáo viên, quản lý lớp, giao bài tập trung, bảng xếp hạng thật, Firebase và quản trị tập trung.
 - Không sử dụng dữ liệu mẫu để giả lập điểm số hoặc số lượng người học.
 - Không yêu cầu người học nhập mật khẩu trong bản xem thử.
 
@@ -68,4 +69,4 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 - Giai đoạn 3: thiết kế tài khoản, vai trò và quản lý lớp.
 - Giai đoạn 4: tích hợp Firebase Authentication/Firestore, bảo mật và thống kê.
 
-Bộ khung này chưa được nối vào trang chủ đang phát hành; việc đưa PRO thành trang mặc định cần kiểm thử và phê duyệt riêng.
+Bộ PRO vẫn là trang thử nghiệm riêng, chưa được nối vào trang chủ đang phát hành; việc đưa PRO thành trang mặc định cần kiểm thử và phê duyệt riêng.
