@@ -21,7 +21,7 @@ export function renderTeacherAssignments(root,previewId=null){
   const topics=[...new Set(all.filter(q=>q.grade===grade).map(q=>q.topic))].sort((a,b)=>a.localeCompare(b,"vi"));
   root.innerHTML=`
     <div class="welcome-row exam-hero"><div><p class="eyebrow">KHÔNG GIAN GIÁO VIÊN</p><h1>Soạn bài kiểm tra và bài giao</h1><p class="subheading">Tạo trước các đề kiểm tra theo lớp, chủ đề và thời lượng; quản lý bản nháp ngay trên thiết bị.</p></div><div class="welcome-art" aria-hidden="true">👩‍🏫</div></div>
-    <div class="notice"><span>ⓘ</span><div><strong>Chế độ bản nháp cục bộ.</strong> Bài giao hiện chỉ lưu trên trình duyệt này. Chưa có tài khoản giáo viên, lớp học trực tuyến, mã tham gia hoặc đồng bộ cho học sinh ở thiết bị khác. Không nhập tên hay thông tin cá nhân của học sinh.</div></div>
+    <div class="notice"><span>ⓘ</span><div><strong>Chế độ bản nháp cục bộ.</strong> Bài giao hiện chỉ lưu trên trình duyệt này. Chưa có tài khoản giáo viên, lớp học trực tuyến, mã tham gia hoặc đồng bộ cho học sinh ở thiết bị khác. Không nhập tên hay thông tin cá nhân của học sinh. Bản JSON xuất ra có đáp án và giải thích, chỉ dành cho giáo viên.</div></div>
     <section class="panel exam-builder">
       <div class="panel-title"><div><p class="eyebrow">TẠO BẢN NHÁP</p><h2>Thông tin bài kiểm tra</h2></div><span class="tag">NGÂN HÀNG ${all.length} CÂU</span></div>
       <form id="assignmentForm" class="exam-form teacher-form">
