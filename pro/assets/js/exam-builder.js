@@ -1,3 +1,5 @@
+import { shuffle, formatTime, buildAttemptResult } from "./exam-core.mjs";
+
 const STORAGE_KEY = "bioExamAttempts";
 let activeTimer = null;
 let activeAttempt = null;
@@ -6,14 +8,6 @@ let activeRoot = null;
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[ch]));
-const shuffle = items => {
-  const copy = items.slice();
-  for (let i=copy.length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [copy[i],copy[j]]=[copy[j],copy[i]];
-  }
-  return copy;
-};
 const readHistory = () => {
   try {
     const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
@@ -117,7 +111,7 @@ function startAttempt(root,config) {
     if(left<=0)submitAttempt(root,true);
   },500);
 }
-const formatTime=seconds=>String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+
 
 function renderAttempt(root) {
   const a=activeAttempt;
@@ -147,9 +141,7 @@ function submitAttempt(root,timeout) {
   if(!a||a.submitted)return;
   a.submitted=true;
   stopTimer();
-  const correct=a.questions.reduce((n,q,i)=>n+(a.answers[`q-${i}`]===q.correctIndex?1:0),0);
-  const completedAt=new Date().toISOString();
-  const result={title:a.title,grade:a.grade,topic:a.topic,total:a.questions.length,score:correct,duration:a.duration,startedAt:a.startedAt,completedAt,timeout};
+  const result=buildAttemptResult(a,timeout);
   const saved=saveHistory(result);
   renderResult(root,a,result,saved);
 }
