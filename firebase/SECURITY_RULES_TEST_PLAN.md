@@ -52,6 +52,7 @@ Seed bằng withSecurityRulesDisabled trong test setup:
 | R18 | Client bất kỳ | Tạo attempt / sửa score / đổi status | DENY |
 | R19 | Client bất kỳ | Ghi audit log / đổi membership / đổi role | DENY |
 | R20 | Admin có custom claim | Đọc dữ liệu quản trị | ALLOW; ghi tài nguyên backend-only vẫn DENY |
+| R21 | Student active | Đọc questions/{questionId} trong ngân hàng gốc | DENY; ngân hàng gốc có thể chứa đáp án/giải thích |
 
 ## Cách chạy khi đã cài Firebase Emulator
 
