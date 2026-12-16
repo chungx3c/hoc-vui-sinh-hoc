@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {hasPermission,canManageClass,canReadAttempt,canEditAttemptScore} from "../pro/assets/js/permissions.mjs";
+import {hasPermission,canManageClass,canReadAttempt,PERMISSIONS} from "../pro/assets/js/permissions.mjs";
 
 const teacher={uid:"t-1",role:"teacher"};
 const student={uid:"s-1",role:"student"};
@@ -29,9 +29,8 @@ test("teacher can read attempts only for a class they manage",()=>{
   assert.equal(canReadAttempt({uid:"t-2",role:"teacher"},attempt,klass),false);
   assert.equal(canReadAttempt(teacher,{...attempt,classId:"c-2"},klass),false);
 });
-test("only trusted admin role can edit official scores in this UI policy",()=>{
-  assert.equal(canEditAttemptScore(admin),true);
-  assert.equal(canEditAttemptScore(teacher),false);
-  assert.equal(canEditAttemptScore(student),false);
-  assert.equal(canEditAttemptScore({uid:"a-2",role:"admin"}),true);
+test("no client role can write official scores",()=>{
+  for(const role of Object.keys(PERMISSIONS)){
+    assert.equal(hasPermission(role,"attempts.write_score"),false);
+  }
 });
