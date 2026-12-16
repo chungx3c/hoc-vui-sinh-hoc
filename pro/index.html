@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c27">
+  <meta name="description" content="Học Vui Sinh Học PRO - nền tảng học liệu và trò chơi Sinh học THPT.">
+  <title>Học Vui Sinh Học PRO</title>
+  <link rel="stylesheet" href="./assets/css/pro.css">
+  <script src="../assets/js/games/matching-data.js"></script>
+  <script src="../assets/js/games/question-bank.js"></script>
+  <script src="../assets/js/games/catalog-data.js"></script>
+  <script src="../assets/js/games/question-schema.js"></script>
+  <script type="module" src="./assets/js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="./index.html" aria-label="Học Vui Sinh Học PRO - Trang chủ">
+        <span class="brand-mark">🧬</span><span><strong>HỌC VUI</strong><small>SINH HỌC PRO</small></span>
+      </a>
+      <div class="side-label">KHÔNG GIAN HỌC TẬP</div>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a class="nav-link active" href="#tong-quan" data-view="tong-quan"><span>⌂</span>Tổng quan</a>
+        <a class="nav-link" href="#hoc-lieu" data-view="hoc-lieu"><span>▤</span>Học liệu Sinh học</a>
+        <a class="nav-link" href="#tro-choi" data-view="tro-choi"><span>♧</span>Thư viện trò chơi</a>
+        <a class="nav-link" href="#kiem-tra" data-view="kiem-tra"><span>✓</span>Kiểm tra - Đánh giá</a>
+        <a class="nav-link" href="#bang-xep-hang" data-view="bang-xep-hang"><span>♛</span>Bảng xếp hạng</a>
+      </nav>
+      <div class="side-label">QUẢN LÝ</div>
+      <nav class="main-nav" aria-label="Quản lý">
+        <a class="nav-link" href="#hoc-sinh" data-view="hoc-sinh"><span>♙</span>Học sinh</a>
+        <a class="nav-link" href="#giao-vien" data-view="giao-vien"><span>♧</span>Giáo viên</a>
+        <a class="nav-link" href="#quan-tri" data-view="quan-tri"><span>⚙</span>Quản trị</a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span>Phiên bản thử nghiệm PRO <b>0.2</b><p>Đang chạy ở chế độ xem thử. Chưa kết nối tài khoản hoặc cơ sở dữ liệu.</p></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Mở menu" aria-expanded="false">☰</button>
+        <div class="breadcrumb">HỌC VUI SINH HỌC <span>/</span> <b id="crumb">Tổng quan</b></div>
+        <div class="top-actions"><span class="mode-pill">BẢN THỬ NGHIỆM</span><div class="avatar" aria-hidden="true">HV</div></div>
+      </header>
+
+      <section class="content" id="appContent" tabindex="-1">
+        <div class="welcome-row">
+          <div><p class="eyebrow">NỀN TẢNG HỌC TẬP TRỰC TUYẾN</p><h1>Chào mừng đến với <em>Học Vui Sinh Học PRO</em></h1><p class="subheading">Khám phá kiến thức, luyện tập mỗi ngày và chinh phục thế giới Sinh học.</p></div>
+          <div class="welcome-art" aria-hidden="true">🧬</div>
+        </div>
+        <div class="notice"><span>ⓘ</span><div><strong>Đây là bộ khung giao diện PRO.</strong> Các mục chưa có dữ liệu thật sẽ được đánh dấu rõ ràng; tài khoản, điểm số và phân quyền chưa được kích hoạt.</div></div>
+        <div class="section-heading"><div><p class="eyebrow">BẮT ĐẦU HỌC TẬP</p><h2>Lối tắt nhanh</h2></div></div>
+        <div class="quick-grid">
+          <a class="quick-card green" href="../index.html"><span class="quick-icon">🎮</span><span><b>Kho trò chơi hiện tại</b><small>Mở các trò chơi đã có trong phiên bản đang sử dụng</small></span><i>↗</i></a>
+          <button class="quick-card blue" data-view="hoc-lieu"><span class="quick-icon">📚</span><span><b>Học liệu Sinh học 10–12</b><small>Đi đến khu vực học liệu theo khối lớp</small></span><i>→</i></button>
+          <button class="quick-card violet" data-view="kiem-tra"><span class="quick-icon">📝</span><span><b>Kiểm tra kiến thức</b><small>Khu vực bài kiểm tra đang được xây dựng</small></span><i>→</i></button>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">LỘ TRÌNH NỘI DUNG</p><h2>Khám phá theo khối lớp</h2></div></div>
+        <div class="grade-grid">
+          <button class="grade-card" data-grade="10"><span class="grade-number">10</span><span><b>Sinh học 10</b><small>Thế giới sống và tế bào</small></span><span class="grade-arrow">→</span></button>
+          <button class="grade-card" data-grade="11"><span class="grade-number">11</span><span><b>Sinh học 11</b><small>Sinh học cơ thể</small></span><span class="grade-arrow">→</span></button>
+          <button class="grade-card" data-grade="12"><span class="grade-number">12</span><span><b>Sinh học 12</b><small>Di truyền, tiến hóa và sinh thái</small></span><span class="grade-arrow">→</span></button>
+        </div>
+        <div class="bottom-grid">
+          <section class="panel"><div class="panel-title"><div><p class="eyebrow">TIẾN ĐỘ PHÁT TRIỂN</p><h2>Các phân hệ PRO</h2></div><span class="tag">ĐANG XÂY DỰNG</span></div>
+            <div class="roadmap"><div><span class="roadmap-icon done">✓</span><span><b>Kho học liệu và trò chơi hiện tại</b><small>Đang hoạt động ở phiên bản cũ</small></span><strong>Đã có</strong></div><div><span class="roadmap-icon done">✓</span><span><b>Giao diện PRO và điều hướng</b><small>Khung giao diện và các phân hệ</small></span><strong>Đã có</strong></div><div><span class="roadmap-icon current">2</span><span><b>Ngân hàng câu hỏi và tạo đề</b><small>183 câu chuẩn hóa; tạo đề, làm bài và chấm điểm cục bộ</small></span><strong>Đang làm</strong></div><div><span class="roadmap-icon">3</span><span><b>Tài khoản và quản lý lớp</b><small>Đăng nhập học sinh, giáo viên</small></span><strong>Chưa làm</strong></div><div><span class="roadmap-icon">4</span><span><b>Firebase và quản trị thống kê</b><small>Dữ liệu tập trung và phân quyền</small></span><strong>Chưa làm</strong></div></div>
+          </section>
+          <section class="panel info-panel"><p class="eyebrow">THÔNG TIN HỆ THỐNG</p><h2>Học tập an toàn, tiến bộ bền vững</h2><p>Phiên bản này chưa yêu cầu đăng nhập và không gửi dữ liệu học sinh lên máy chủ. Các tính năng cần tài khoản sẽ chỉ được bật sau khi hoàn thiện xác thực và quy tắc bảo mật.</p><a href="../README.md">Tài liệu phiên bản hiện tại ↗</a></section>
+        </div>
+        <footer>© <span id="year"></span> Học Vui Sinh Học PRO <span>•</span> Phiên bản thử nghiệm 0.2</footer>
+      </section>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="scrim"></div>
+</body>
+</html>
