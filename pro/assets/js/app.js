@@ -1,3 +1,4 @@
+import { renderExamView } from "./exam-builder.js";
 const labels={"tong-quan":"Tổng quan","hoc-lieu":"Học liệu Sinh học","tro-choi":"Thư viện trò chơi","kiem-tra":"Kiểm tra - Đánh giá","bang-xep-hang":"Bảng xếp hạng","hoc-sinh":"Học sinh","giao-vien":"Giáo viên","quan-tri":"Quản trị"};
 const content=document.querySelector("#appContent");
 const crumb=document.querySelector("#crumb");
@@ -13,6 +14,7 @@ function showView(view){
     if(el.classList.contains("nav-link")) el.classList.toggle("active",el.dataset.view===view);
   });
   if(view==="tong-quan"){location.hash="tong-quan";window.location.reload();return;}
+  if(view==="kiem-tra"){history.replaceState(null,"","#kiem-tra");renderExamView(content);closeMenu();content.focus();return;}
   const descriptions={
     "hoc-lieu":["Học liệu Sinh học 10–12","Khu vực này sẽ tập hợp bài học, chủ đề, tài liệu và tiến độ theo từng khối lớp.","Nội dung hiện có vẫn được giữ nguyên trong kho học liệu cũ."],
     "tro-choi":["Thư viện trò chơi","Các trò chơi đã có vẫn chạy ở phiên bản hiện tại. Giai đoạn tiếp theo sẽ đưa từng trò chơi vào module độc lập.","Bạn có thể mở kho trò chơi đang hoạt động ngay bên dưới."],
