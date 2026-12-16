@@ -61,7 +61,7 @@ Có thể chạy trực tiếp bằng máy chủ tĩnh bất kỳ. Không cần 
 
 - `pro/assets/js/exam-builder.js`: tạo đề ngẫu nhiên theo lớp/chủ đề, số câu và thời gian; làm bài, đếm ngược, chấm điểm, giải thích đáp án, in kết quả và lưu lịch sử cục bộ.
 - PRO nạp các module dữ liệu hiện có từ thư mục gốc; không nhân bản ngân hàng câu hỏi.
-- Kết quả dùng `localStorage` trên trình duyệt hiện tại, chưa đồng bộ, chưa có xác thực hoặc chức năng giáo viên giao bài. Không dùng dữ liệu này làm điểm chính thức.
+- Kết quả dùng `localStorage` trên trình duyệt hiện tại, chưa đồng bộ, chưa có xác thực hoặc chức năng giáo viên giao bài trực tuyến. Không dùng dữ liệu này làm điểm chính thức.
 - Câu hỏi được lấy từ ngân hàng hiện có; các trường độ khó/cấp độ tư duy chưa được phân loại.
 
 ## Soạn bài giao cho giáo viên (bản thử nghiệm)
