@@ -91,11 +91,12 @@
       }
       return;
     }
+    const navLink=e.target.closest("[data-view]");if(navLink&&session){stopTimer();session=null;return;}
     if(!session)return;
     if(e.target.closest("[data-special-back]")){stopTimer();session=null;const nav=document.querySelector('[data-view="tro-choi"]');if(nav)nav.click();return;}
     if(e.target.closest("[data-special-replay]")){const game=window.bioCatalog.games.find(g=>g.id===e.target.closest("[data-special-replay]").dataset.specialReplay);if(game){stopTimer();if(game.mode==="matching")startMatching(game);else if(game.mode==="crossword")startCrossword(game);else startFishing(game);}return;}
     const left=e.target.closest("[data-match-left]");if(left){const i=Number(left.dataset.matchLeft);if(!session.found.has(i)){session.left=i;drawMatching();}return;}
-    const right=e.target.closest("[data-match-right]");if(right){const i=Number(right.dataset.matchRight);if(session.left<0)return;if(session.left===i){session.found.add(i);session.score++;if(session.found.size===session.pairs.length)result(session.game,session.score,session.pairs.length,"cặp đúng");else drawMatching();}else{const status=root().querySelector(".special-status");status.textContent="Chưa đúng cặp. Hãy thử lại!";status.classList.add("is-warning");}session.left=-1;return;}
+    const right=e.target.closest("[data-match-right]");if(right){const i=Number(right.dataset.matchRight);if(session.left<0)return;if(session.left===i){session.found.add(i);session.score++;if(session.found.size===session.pairs.length)result(session.game,session.score,session.pairs.length,"cặp đúng");else{session.left=-1;drawMatching();}}else{const status=root().querySelector(".special-status");status.textContent="Chưa đúng cặp. Hãy thử lại!";status.classList.add("is-warning");session.left=-1;}return;}
     const clue=e.target.closest("[data-cross-clue]");if(clue){session.active={index:Number(clue.dataset.crossClue),pos:0};drawCrossword();root().querySelector("#crossInput")?.focus();return;}
     const cell=e.target.closest("[data-cross-cell]");if(cell){setCrossCell(Number(cell.dataset.crossCell));return;}
     if(e.target.closest("[data-cross-check]")){checkCrossword();return;}
@@ -109,5 +110,4 @@
   },true);
   document.addEventListener("input",e=>{if(e.target.id==="crossInput"&&session?.type==="crossword"){const value=e.target.value;e.target.value="";addCrossLetter(value);}});
   document.addEventListener("keydown",e=>{if(session?.type!=="crossword"||e.target.id==="crossInput")return;if(/^[a-z]$/i.test(e.key)){e.preventDefault();addCrossLetter(e.key);}else if(e.key==="Backspace"){const entry=session.game.entries[session.active.index];if(session.active.pos>0)session.active.pos--;const r=entry.r+(entry.dir==="down"?session.active.pos:0),c=entry.c+(entry.dir==="across"?session.active.pos:0);session.letters[r*11+c]="";drawCrossword();}});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden&&session?.type==="fishing")stopTimer();});
 })();
