@@ -45,3 +45,6 @@ games.push({id:'fishing',grade:'Tất cả khối',topic:'Ôn tập tổng hợp
 games.push(...window.bioMatchingGames);
 
 games.push(window.bioCrosswordGame);
+
+// API đọc dữ liệu an toàn cho giao diện PRO (classic script -> ES module).
+window.bioCatalog = Object.freeze({ syllabus, games });
