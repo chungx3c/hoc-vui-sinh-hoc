@@ -52,6 +52,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     <section class="panel teacher-question-bank">
       <div class="panel-title"><div><p class="eyebrow">KHO CÂU HỎI</p><h2>Quản lý ngân hàng câu hỏi</h2></div><span class="tag">${all.length} câu</span></div>
       <p class="exam-muted">Tìm kiếm, lọc theo khối, chủ đề, mức nhận thức và độ khó; xem đáp án và cập nhật phân loại. Câu hỏi tự thêm được lưu trên trình duyệt; câu hỏi gốc chỉ xem, không sửa trực tiếp.</p>
+      <section id="questionQualityStats" class="question-quality-stats" aria-live="polite"></section>
       <div class="question-bank-toolbar">
         <label>Tìm kiếm<input id="bankSearch" type="search" placeholder="Từ khóa câu hỏi hoặc chủ đề"></label>
         <label>Khối lớp<select id="bankGrade"><option value="">Tất cả khối</option>${grades.map(g=>'<option>'+g+'</option>').join("")}</select></label>
@@ -136,6 +137,21 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
 
 
   const bankList=root.querySelector("#bankList"),bankSearch=root.querySelector("#bankSearch"),bankGrade=root.querySelector("#bankGrade"),bankTopic=root.querySelector("#bankTopic"),bankLevel=root.querySelector("#bankLevel"),bankDifficulty=root.querySelector("#bankDifficulty");
+  function renderQualityStats(){
+    const countBy=(items,key,labels)=>labels.map(label=>({label,count:items.filter(q=>(q[key]||"Chưa phân loại")===label).length})).filter(row=>row.count>0);
+    const gradeRows=countBy(all,"grade",grades);
+    const levelRows=countBy(all,"cognitiveLevel",LEVELS.concat("Chưa phân loại"));
+    const difficultyRows=countBy(all,"difficulty",DIFFICULTIES.concat("Chưa phân loại"));
+    const topicCounts=new Map();
+    all.forEach(q=>{const topic=q.topic||"Chưa có chủ đề";topicCounts.set(topic,(topicCounts.get(topic)||0)+1);});
+    const topics=[...topicCounts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"vi"));
+    const topicRows=topics.slice(0,8);
+    if(topics.length>8)topicRows.push(["Các chủ đề khác",topics.slice(8).reduce((sum,row)=>sum+row[1],0)]);
+    const classified=all.filter(q=>LEVELS.includes(q.cognitiveLevel)).length;
+    const difficultyTagged=all.filter(q=>DIFFICULTIES.includes(q.difficulty)).length;
+    const bars=(rows,total)=>rows.map(row=>'<div class="quality-row"><span>'+escapeHtml(row.label)+'</span><i><b style="width:'+Math.round(row.count/Math.max(total,1)*100)+'%"></b></i><strong>'+row.count+'</strong></div>').join("")||'<p class="exam-muted">Chưa có dữ liệu.</p>';
+    root.querySelector("#questionQualityStats").innerHTML='<div class="quality-summary"><article><b>'+all.length+'</b><small>Tổng số câu</small></article><article><b>'+classified+'</b><small>Đã phân mức nhận thức</small></article><article><b>'+(all.length-classified)+'</b><small>Chưa phân mức</small></article><article><b>'+difficultyTagged+'</b><small>Đã xác định độ khó</small></article></div><div class="quality-breakdowns"><article><h3>Theo khối lớp</h3>'+bars(gradeRows,all.length)+'</article><article><h3>Theo mức nhận thức</h3>'+bars(levelRows,all.length)+'</article><article><h3>Theo độ khó</h3>'+bars(difficultyRows,all.length)+'</article><article><h3>Theo chủ đề · '+topics.length+' chủ đề</h3>'+bars(topicRows,all.length)+'</article></div><p class="exam-muted quality-note">Thống kê gồm câu hỏi gốc và câu tự thêm trên trình duyệt này. Phân loại do giáo viên lưu cục bộ; câu chưa được gán mức sẽ hiển thị ở nhóm “Chưa phân loại”.</p>';
+  }
   function renderBank(){
     const term=bankSearch.value.trim().toLocaleLowerCase("vi");
     const filtered=all.filter(q=>(!bankGrade.value||q.grade===bankGrade.value)&&(!bankTopic.value||q.topic===bankTopic.value)&&(!bankLevel.value||q.cognitiveLevel===bankLevel.value)&&(!bankDifficulty.value||q.difficulty===bankDifficulty.value)&&(!term||(q.question+" "+q.topic+" "+q.grade).toLocaleLowerCase("vi").includes(term)));
