@@ -224,3 +224,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .quality-row>strong{text-align:right;color:#315543}
 .quality-note{margin:10px 0 0;font-size:10px}
 @media(max-width:700px){.quality-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.quality-breakdowns{grid-template-columns:1fr}}
+
+
+/* Bulk CSV question import */
+.question-import-box{display:grid;gap:10px;margin:18px 0;padding:15px;border:1px dashed #b9d8c0;border-radius:12px;background:#f7fbf7}
+.question-import-box h3{margin:0 0 5px;color:#315543;font-size:14px}
+.question-import-box p{margin:0}
+.question-import-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.import-file-label{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #dce8df;border-radius:8px;background:#fff;color:#315544;font-size:11px;font-weight:700;cursor:pointer}
+#questionCSVFile{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+#questionCSVFile:focus-visible+.unused{outline:2px solid #28764f}
+.question-import-preview{padding:10px;border-radius:8px;background:#fff;color:#536b5c;font-size:11px;line-height:1.6}
+.question-import-preview ul{margin:7px 0 0;padding-left:20px;color:#9b5737}
+.question-import-box>button{justify-self:start}
+@media(max-width:560px){.question-import-actions{display:grid;grid-template-columns:1fr 1fr}.question-import-actions button,.import-file-label{width:100%}.question-import-box>button{width:100%}}
