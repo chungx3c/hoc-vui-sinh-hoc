@@ -51,11 +51,13 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
 
     <section class="panel teacher-question-bank">
       <div class="panel-title"><div><p class="eyebrow">KHO CÂU HỎI</p><h2>Quản lý ngân hàng câu hỏi</h2></div><span class="tag">${all.length} câu</span></div>
-      <p class="exam-muted">Tìm kiếm, lọc theo khối/chủ đề và xem đáp án. Câu hỏi tự thêm được lưu trên trình duyệt; câu hỏi gốc chỉ xem, không sửa trực tiếp.</p>
+      <p class="exam-muted">Tìm kiếm, lọc theo khối, chủ đề, mức nhận thức và độ khó; xem đáp án và cập nhật phân loại. Câu hỏi tự thêm được lưu trên trình duyệt; câu hỏi gốc chỉ xem, không sửa trực tiếp.</p>
       <div class="question-bank-toolbar">
         <label>Tìm kiếm<input id="bankSearch" type="search" placeholder="Từ khóa câu hỏi hoặc chủ đề"></label>
         <label>Khối lớp<select id="bankGrade"><option value="">Tất cả khối</option>${grades.map(g=>'<option>'+g+'</option>').join("")}</select></label>
         <label>Chủ đề<select id="bankTopic"><option value="">Tất cả chủ đề</option>${[...new Set(all.map(q=>q.topic))].sort((a,b)=>a.localeCompare(b,"vi")).map(t=>'<option>'+escapeHtml(t)+'</option>').join("")}</select></label>
+        <label>Mức nhận thức<select id="bankLevel"><option value="">Tất cả mức</option>${LEVELS.map(x=>'<option>'+x+'</option>').join("")}</select></label>
+        <label>Độ khó<select id="bankDifficulty"><option value="">Tất cả độ khó</option>${DIFFICULTIES.map(x=>'<option>'+x+'</option>').join("")}</select></label>
       </div>
       <p id="bankCount" class="exam-muted" aria-live="polite"></p><div id="bankList" class="question-bank-list"></div>
       <form id="customQuestionForm" class="custom-question-form">
@@ -133,10 +135,10 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
 
 
 
-  const bankList=root.querySelector("#bankList"),bankSearch=root.querySelector("#bankSearch"),bankGrade=root.querySelector("#bankGrade"),bankTopic=root.querySelector("#bankTopic");
+  const bankList=root.querySelector("#bankList"),bankSearch=root.querySelector("#bankSearch"),bankGrade=root.querySelector("#bankGrade"),bankTopic=root.querySelector("#bankTopic"),bankLevel=root.querySelector("#bankLevel"),bankDifficulty=root.querySelector("#bankDifficulty");
   function renderBank(){
     const term=bankSearch.value.trim().toLocaleLowerCase("vi");
-    const filtered=all.filter(q=>(!bankGrade.value||q.grade===bankGrade.value)&&(!bankTopic.value||q.topic===bankTopic.value)&&(!term||(q.question+" "+q.topic+" "+q.grade).toLocaleLowerCase("vi").includes(term)));
+    const filtered=all.filter(q=>(!bankGrade.value||q.grade===bankGrade.value)&&(!bankTopic.value||q.topic===bankTopic.value)&&(!bankLevel.value||q.cognitiveLevel===bankLevel.value)&&(!bankDifficulty.value||q.difficulty===bankDifficulty.value)&&(!term||(q.question+" "+q.topic+" "+q.grade).toLocaleLowerCase("vi").includes(term)));
     root.querySelector("#bankCount").textContent="Hiển thị "+Math.min(filtered.length,80)+" / "+filtered.length+" câu phù hợp";
     bankList.innerHTML=filtered.slice(0,80).map(q=>'<article class="question-bank-item"><div><b>'+escapeHtml(q.question)+'</b><small>'+escapeHtml(q.grade)+' · '+escapeHtml(q.topic)+(q.id.startsWith("CUSTOM-")?' · Câu tự thêm':' · Câu hỏi gốc')+' · '+(q.cognitiveLevel||"Chưa phân loại")+' · '+(q.difficulty||"Chưa rõ độ khó")+'</small><div class="question-meta-editor"><select data-level-for="'+escapeHtml(q.id)+'" aria-label="Mức nhận thức"><option value="">Chưa phân loại</option>'+LEVELS.map(x=>'<option '+(q.cognitiveLevel===x?"selected":"")+' value="'+x+'">'+x+'</option>').join("")+'</select><select data-difficulty-for="'+escapeHtml(q.id)+'" aria-label="Độ khó"><option value="">Chưa phân loại</option>'+DIFFICULTIES.map(x=>'<option '+(q.difficulty===x?"selected":"")+' value="'+x+'">'+x+'</option>').join("")+'</select><button type="button" class="secondary" data-save-meta="'+escapeHtml(q.id)+'">Lưu phân loại</button></div></div><div class="question-bank-actions"><button type="button" class="secondary" data-question-preview="'+escapeHtml(q.id)+'">Xem đáp án</button>'+(q.id.startsWith("CUSTOM-")?'<button type="button" class="secondary" data-question-edit="'+escapeHtml(q.id)+'">Sửa</button>':'')+'</div></article>').join("")||'<p class="exam-muted">Không tìm thấy câu hỏi phù hợp.</p>';
     bankList.querySelectorAll("[data-question-preview]").forEach(button=>button.addEventListener("click",()=>{
@@ -152,7 +154,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
       renderTeacherAssignments(root);
     }));
   }
-  [bankSearch,bankGrade,bankTopic].forEach(el=>el.addEventListener(el===bankSearch?"input":"change",renderBank));renderBank();
+  [bankSearch,bankGrade,bankTopic,bankLevel,bankDifficulty].forEach(el=>el.addEventListener(el===bankSearch?"input":"change",renderBank));renderBank();
   root.querySelector("#customQuestionForm").addEventListener("submit",event=>{
     event.preventDefault();
     const question=root.querySelector("#customStem").value.trim(),topic=root.querySelector("#customTopic").value.trim();
