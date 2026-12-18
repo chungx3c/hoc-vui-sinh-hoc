@@ -122,3 +122,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .grade-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8dc79b,#278052)}
 @media(max-width:850px){.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.progress-panel{padding:14px}.achievement-card{padding:9px;gap:7px}.grade-progress-row{grid-template-columns:53px minmax(45px,1fr) 42px 58px;gap:6px}.grade-progress-heading{align-items:flex-start;flex-direction:column}}
+
+/* Seven-day learning trend */
+.trend-panel{margin-top:14px;padding:18px}
+.trend-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:166px;padding:16px 8px 4px;border-bottom:1px solid #e7eee8}
+.trend-day{display:grid;grid-template-rows:112px auto auto;gap:6px;min-width:0;text-align:center}
+.trend-bar-wrap{position:relative;display:flex;align-items:flex-end;justify-content:center;height:112px;border-bottom:1px solid #edf2ee}
+.trend-value{position:absolute;top:0;font-size:9px;font-weight:800;color:#547763}
+.trend-bar{display:block;width:min(30px,70%);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#8fcba0,#2c8556)}
+.trend-bar.no-data{background:#e8eee9}
+.trend-day>b{font-size:9px;color:#4f6e5c}
+.trend-day>small{font-size:8px;color:#8b9a91}
+.trend-caption{margin:10px 0 0;color:#8a998f;font-size:9px;line-height:1.6}
+@media(max-width:480px){.trend-panel{padding:13px}.trend-chart{gap:4px;padding-inline:0}.trend-day{grid-template-rows:100px auto auto;gap:5px}.trend-bar-wrap{height:100px}.trend-value{font-size:8px}.trend-day>b{font-size:8px}.trend-day>small{font-size:7px}}
