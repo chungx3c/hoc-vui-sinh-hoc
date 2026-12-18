@@ -14,28 +14,29 @@ const writeAssignments=items=>{
 };
 const makeId=()=> "DRAFT-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
 
-export function renderTeacherAssignments(root,previewId=null){
+export function renderTeacherAssignments(root,previewId=null,editId=null){
   const all=getRecords(), assignments=readAssignments();
   const grades=["Lớp 10","Lớp 11","Lớp 12"];
   const progress=getProgressSummary();
   const reportRows=progress.items.map(item=>({date:item.completedAt,title:item.title,grade:item.grade,score:item.score,total:item.total,percent:item.percent,type:item.type}));
   const selected=assignments.find(item=>item.id===previewId);
-  const grade="Lớp 10";
+  const editing=assignments.find(item=>item.id===editId);
+  const grade=editing?.grade||"Lớp 10";
   const topics=[...new Set(all.filter(q=>q.grade===grade).map(q=>q.topic))].sort((a,b)=>a.localeCompare(b,"vi"));
   root.innerHTML=`
     <div class="welcome-row exam-hero"><div><p class="eyebrow">KHÔNG GIAN GIÁO VIÊN</p><h1>Soạn bài kiểm tra và bài giao</h1><p class="subheading">Tạo trước các đề kiểm tra theo lớp, chủ đề và thời lượng; quản lý bản nháp ngay trên thiết bị.</p></div><div class="welcome-art" aria-hidden="true">👩‍🏫</div></div>
     <div class="notice"><span>ⓘ</span><div><strong>Chế độ bản nháp cục bộ.</strong> Bài giao hiện chỉ lưu trên trình duyệt này. Chưa có tài khoản giáo viên, lớp học trực tuyến, mã tham gia hoặc đồng bộ cho học sinh ở thiết bị khác. Không nhập tên hay thông tin cá nhân của học sinh. Bản JSON xuất ra có đáp án và giải thích, chỉ dành cho giáo viên.</div></div>
     <section class="panel exam-builder">
-      <div class="panel-title"><div><p class="eyebrow">TẠO BẢN NHÁP</p><h2>Thông tin bài kiểm tra</h2></div><span class="tag">NGÂN HÀNG ${all.length} CÂU</span></div>
+      <div class="panel-title"><div><p class="eyebrow">TẠO BẢN NHÁP</p><h2>${editing?"Chỉnh sửa bản nháp":"Thông tin bài kiểm tra"}</h2></div><span class="tag">NGÂN HÀNG ${all.length} CÂU</span></div>
       <form id="assignmentForm" class="exam-form teacher-form">
-        <label>Tên bài kiểm tra<input id="assignmentTitle" required maxlength="100" placeholder="Ví dụ: Kiểm tra chương Tế bào"></label>
-        <label>Lớp học<input id="assignmentClass" required maxlength="40" placeholder="Ví dụ: 10A1"></label>
-        <label>Khối lớp<select id="assignmentGrade">${grades.map(g=>`<option>${g}</option>`).join("")}</select></label>
-        <label>Chủ đề<select id="assignmentTopic"><option>Tất cả chủ đề</option>${topics.map(t=>`<option>${escapeHtml(t)}</option>`).join("")}</select></label>
+        <label>Tên bài kiểm tra<input id="assignmentTitle" required maxlength="100" value="${escapeHtml(editing?.title||"")}" placeholder="Ví dụ: Kiểm tra chương Tế bào"></label>
+        <label>Lớp học<input id="assignmentClass" required maxlength="40" value="${escapeHtml(editing?.className||"")}" placeholder="Ví dụ: 10A1"></label>
+        <label>Khối lớp<select id="assignmentGrade">${grades.map(g=>`<option ${g===grade?"selected":""}>${g}</option>`).join("")}</select></label>
+        <label>Chủ đề<select id="assignmentTopic"><option>Tất cả chủ đề</option>${topics.map(t=>`<option ${editing?.topic===t?"selected":""}>${escapeHtml(t)}</option>`).join("")}</select></label>
         <label>Số câu<select id="assignmentCount"></select></label>
-        <label>Thời gian<select id="assignmentDuration">${[10,15,20,30,45,60].map(n=>`<option value="${n}" ${n===20?"selected":""}>${n} phút</option>`).join("")}</select></label>
-        <label>Hạn hoàn thành (không bắt buộc)<input id="assignmentDue" type="datetime-local"></label>
-        <div class="exam-form-actions"><span id="assignmentPoolCount"></span><button class="primary" type="submit">Lưu bản nháp →</button></div>
+        <label>Thời gian<select id="assignmentDuration">${[10,15,20,30,45,60].map(n=>`<option value="${n}" ${n===(editing?.duration||20)?"selected":""}>${n} phút</option>`).join("")}</select></label>
+        <label>Hạn hoàn thành (không bắt buộc)<input id="assignmentDue" type="datetime-local" value="${editing?.dueAt?escapeHtml(new Date(new Date(editing.dueAt).getTime()-new Date(editing.dueAt).getTimezoneOffset()*60000).toISOString().slice(0,16)):""}"></label>
+        <div class="exam-form-actions"><span id="assignmentPoolCount"></span><div class="assignment-edit-actions">${editing?'<button class="secondary" type="button" id="cancelAssignmentEdit">Hủy sửa</button>':""}<button class="primary" type="submit">${editing?"Cập nhật bản nháp":"Lưu bản nháp →"}</button></div></div>
       </form>
     </section>
 
@@ -51,7 +52,7 @@ export function renderTeacherAssignments(root,previewId=null){
       ${assignments.length?`<div class="assignment-list">${assignments.map(item=>`
         <article class="assignment-row">
           <div class="assignment-main"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.className)} · ${escapeHtml(item.grade)} · ${item.questions.length} câu · ${item.duration} phút</small><small>${item.dueAt?"Hạn: "+escapeHtml(new Date(item.dueAt).toLocaleString("vi-VN")):"Chưa đặt hạn"} · Tạo lúc ${escapeHtml(new Date(item.createdAt).toLocaleString("vi-VN"))}</small></div>
-          <div class="assignment-actions"><button class="secondary" data-preview="${escapeHtml(item.id)}">Xem đề</button><button class="secondary" data-export="${escapeHtml(item.id)}">Lưu JSON</button><button class="danger-button" data-delete="${escapeHtml(item.id)}" aria-label="Xóa bản nháp">×</button></div>
+          <div class="assignment-actions"><button class="secondary" data-preview="${escapeHtml(item.id)}">Xem đề</button><button class="secondary" data-edit="${escapeHtml(item.id)}">Sửa</button><button class="secondary" data-export="${escapeHtml(item.id)}">Lưu JSON</button><button class="danger-button" data-delete="${escapeHtml(item.id)}" aria-label="Xóa bản nháp">×</button></div>
         </article>`).join("")}</div>`:'<p class="exam-muted">Chưa có bản nháp nào. Tạo bản nháp đầu tiên ở biểu mẫu phía trên.</p>'}
     </section>
     ${selected?`<section class="panel assignment-preview"><div class="panel-title"><div><p class="eyebrow">XEM TRƯỚC CHO GIÁO VIÊN</p><h2>${escapeHtml(selected.title)}</h2></div><button class="secondary" id="closeAssignmentPreview">Đóng</button></div><p class="exam-muted">${escapeHtml(selected.className)} · ${escapeHtml(selected.grade)} · ${selected.questions.length} câu · ${selected.duration} phút</p><div class="assignment-question-list">${selected.questions.map((q,i)=>`<article><b>Câu ${i+1}. ${escapeHtml(q.question)}</b><ol type="A">${q.options.map(option=>`<li>${escapeHtml(option)}</li>`).join("")}</ol><p><strong>Đáp án:</strong> ${String.fromCharCode(65+q.correctIndex)}. ${escapeHtml(q.options[q.correctIndex])}</p><small>${escapeHtml(q.explanation||"Chưa có giải thích.")}</small></article>`).join("")}</div><p class="notice"><span>⚠</span><span>File JSON xuất ra có chứa đáp án và giải thích. Chỉ lưu trữ hoặc chuyển cho giáo viên; không gửi nguyên file này cho học sinh.</span></p></section>`:""}
@@ -62,7 +63,8 @@ export function renderTeacherAssignments(root,previewId=null){
     const pool=all.filter(q=>q.grade===gradeEl.value&&(topicEl.value==="Tất cả chủ đề"||q.topic===topicEl.value));
     const sizes=[5,10,15,20,30,40].filter(n=>n<pool.length);
     if(pool.length)sizes.push(pool.length);
-    countEl.innerHTML=sizes.map((n,i)=>`<option value="${n}" ${i===0?"selected":""}>${n===pool.length?"Toàn bộ ("+n+" câu)":n+" câu"}</option>`).join("");
+    const available=sizes.length?sizes:[pool.length];
+    countEl.innerHTML=available.map((n,i)=>`<option value="${n}" ${n===(editing?.questions?.length||available[0])?"selected":i===0?"selected":""}>${n===pool.length?"Toàn bộ ("+n+" câu)":n+" câu"}</option>`).join("");
     countEl.disabled=!pool.length;
     root.querySelector("#assignmentPoolCount").textContent=pool.length?`${pool.length} câu phù hợp với lựa chọn`:"Chưa có câu hỏi phù hợp";
     root.querySelector("#assignmentForm button[type=submit]").disabled=!pool.length;
@@ -83,8 +85,11 @@ export function renderTeacherAssignments(root,previewId=null){
     const pool=all.filter(q=>q.grade===gradeEl.value&&(topicEl.value==="Tất cả chủ đề"||q.topic===topicEl.value));
     const questions=selectQuestions(pool,Number(countEl.value));
     if(!questions.length)return;
-    const assignment={id:makeId(),title,className,grade:gradeEl.value,topic:topicEl.value,duration:Number(root.querySelector("#assignmentDuration").value),dueAt:dueAt||null,createdAt:new Date().toISOString(),status:"draft",questionIds:questions.map(q=>q.id),questions:questions.map(q=>({...q,options:[...q.options]}))};
-    const next=[assignment,...readAssignments()].slice(0,100);
+    const existing=editing?readAssignments().find(item=>item.id===editing.id):null;
+    const unchangedPool=existing&&existing.grade===gradeEl.value&&existing.topic===topicEl.value&&existing.questions.length===Number(countEl.value);
+    const chosen=unchangedPool?existing.questions:questions;
+    const assignment={id:existing?.id||makeId(),title,className,grade:gradeEl.value,topic:topicEl.value,duration:Number(root.querySelector("#assignmentDuration").value),dueAt:dueAt||null,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:existing?new Date().toISOString():null,status:"draft",questionIds:chosen.map(q=>q.id),questions:chosen.map(q=>({...q,options:[...q.options]}))};
+    const next=existing?readAssignments().map(item=>item.id===existing.id?assignment:item):[assignment,...readAssignments()].slice(0,100);
     if(!writeAssignments(next)){window.alert("Không thể lưu bản nháp. Bộ nhớ trình duyệt có thể đã đầy.");return;}
     renderTeacherAssignments(root,assignment.id);
   });
@@ -105,6 +110,9 @@ export function renderTeacherAssignments(root,previewId=null){
   });
 
   root.querySelectorAll("[data-preview]").forEach(button=>button.addEventListener("click",()=>renderTeacherAssignments(root,button.dataset.preview)));
+  root.querySelectorAll("[data-edit]").forEach(button=>button.addEventListener("click",()=>{root.scrollTo?.({top:0,behavior:"smooth"});renderTeacherAssignments(root,null,button.dataset.edit);}));
+  const cancelEdit=root.querySelector("#cancelAssignmentEdit");
+  if(cancelEdit)cancelEdit.addEventListener("click",()=>renderTeacherAssignments(root));
   root.querySelectorAll("[data-delete]").forEach(button=>button.addEventListener("click",()=>{
     if(!window.confirm("Xóa bản nháp này khỏi trình duyệt?"))return;
     writeAssignments(readAssignments().filter(item=>item.id!==button.dataset.delete));
