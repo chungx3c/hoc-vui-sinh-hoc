@@ -135,3 +135,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .trend-day>small{font-size:8px;color:#8b9a91}
 .trend-caption{margin:10px 0 0;color:#8a998f;font-size:9px;line-height:1.6}
 @media(max-width:480px){.trend-panel{padding:13px}.trend-chart{gap:4px;padding-inline:0}.trend-day{grid-template-rows:100px auto auto;gap:5px}.trend-bar-wrap{height:100px}.trend-value{font-size:8px}.trend-day>b{font-size:8px}.trend-day>small{font-size:7px}}
+
+/* Student profile and per-lesson progress */
+.student-profile-panel,.lesson-stats-panel{margin-top:22px;padding:22px}
+.student-profile-form{display:grid;grid-template-columns:1fr 150px 1.3fr auto;gap:12px;align-items:end}
+.student-profile-form label{display:grid;gap:7px;color:var(--muted,#667085);font-size:13px;font-weight:700}
+.student-profile-form input,.student-profile-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line,#dce4e8);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}
+.student-profile-form input:focus-visible,.student-profile-form select:focus-visible{outline:3px solid #8bc5ff;outline-offset:2px}
+.profile-save-status{grid-column:1/-1;min-height:18px;color:var(--success,#18794e);font-size:13px}
+.lesson-stats-list{display:grid;gap:14px;margin-top:16px}
+.lesson-stat-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(80px,1fr) 48px;gap:14px;align-items:center}
+.lesson-stat-row>span{display:grid;gap:4px;min-width:0}.lesson-stat-row b{overflow-wrap:anywhere}.lesson-stat-row small{color:var(--muted,#667085);font-size:12px}
+.lesson-stat-meter{height:9px;border-radius:20px;background:var(--line,#e8edf0);overflow:hidden}.lesson-stat-meter i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#55b98b,#2478b8)}
+.lesson-stat-row>strong{text-align:right}
+@media(max-width:760px){.student-profile-form{grid-template-columns:1fr 1fr}.student-profile-form label:first-child,.student-profile-form label:nth-child(3){grid-column:1/-1}.student-profile-form button{justify-self:start}.lesson-stat-row{grid-template-columns:minmax(0,1fr) 44px}.lesson-stat-meter{grid-column:1/-1;grid-row:2}.lesson-stat-row>strong{grid-column:2;grid-row:1}}
