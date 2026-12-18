@@ -9,7 +9,8 @@ import {
   selectQuestions,
   formatTime,
   scoreQuestions,
-  buildAttemptResult
+  buildAttemptResult,
+  selectQuestionsByMatrix
 } from "../pro/assets/js/exam-core.mjs";
 
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
@@ -28,6 +29,23 @@ test("selectQuestions handles invalid counts and caps at pool size", () => {
   assert.deepEqual(selectQuestions(pool, -1), []);
   assert.equal(selectQuestions(pool, 2, () => 0).length, 2);
   assert.equal(selectQuestions(pool, 20, () => 0).length, 3);
+});
+
+
+test("cognitive matrix selects classified questions in target proportions", () => {
+  const levels=["Nhận biết","Thông hiểu","Vận dụng","Vận dụng cao"];
+  const pool=levels.flatMap((level,index)=>Array.from({length:10},(_,n)=>({id:level+"-"+n,cognitiveLevel:level})));
+  const selected=selectQuestionsByMatrix(pool,10,()=>0);
+  assert.equal(selected.length,10);
+  const counts=Object.fromEntries(levels.map(level=>[level,selected.filter(q=>q.cognitiveLevel===level).length]));
+  assert.deepEqual(counts,{"Nhận biết":2,"Thông hiểu":3,"Vận dụng":3,"Vận dụng cao":2});
+});
+
+test("cognitive matrix excludes unclassified questions and caps to classified pool", () => {
+  const pool=[{id:"a",cognitiveLevel:"Nhận biết"},{id:"b",cognitiveLevel:null},{id:"c",cognitiveLevel:"Vận dụng"}];
+  const selected=selectQuestionsByMatrix(pool,5,()=>0);
+  assert.equal(selected.length,2);
+  assert.ok(selected.every(q=>q.cognitiveLevel));
 });
 
 test("formatTime returns a non-negative mm:ss value", () => {
@@ -119,6 +137,11 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /Xem đáp án/);
   assert.match(source, /Thêm vào ngân hàng/);
   assert.match(source, /Cập nhật câu hỏi/);
+  assert.match(source, /assignmentMatrix/);
+  assert.match(source, /Lưu phân loại/);
+  assert.match(source, /bioTeacherQuestionMetadata/);
+  assert.match(source, /selectQuestionsByMatrix/);
+  assert.match(source, /Nhận biết 20%/);
 });
 
 test("PRO app module passes the JavaScript syntax check", () => {
