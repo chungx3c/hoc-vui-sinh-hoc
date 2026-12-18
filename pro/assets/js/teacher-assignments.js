@@ -138,13 +138,19 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     const term=bankSearch.value.trim().toLocaleLowerCase("vi");
     const filtered=all.filter(q=>(!bankGrade.value||q.grade===bankGrade.value)&&(!bankTopic.value||q.topic===bankTopic.value)&&(!term||(q.question+" "+q.topic+" "+q.grade).toLocaleLowerCase("vi").includes(term)));
     root.querySelector("#bankCount").textContent="Hiển thị "+Math.min(filtered.length,80)+" / "+filtered.length+" câu phù hợp";
-    bankList.innerHTML=filtered.slice(0,80).map(q=>'<article class="question-bank-item"><div><b>'+escapeHtml(q.question)+'</b><small>'+escapeHtml(q.grade)+' · '+escapeHtml(q.topic)+(q.id.startsWith("CUSTOM-")?' · Câu tự thêm':' · Câu hỏi gốc')+'</small></div><div class="question-bank-actions"><button type="button" class="secondary" data-question-preview="'+escapeHtml(q.id)+'">Xem đáp án</button>'+(q.id.startsWith("CUSTOM-")?'<button type="button" class="secondary" data-question-edit="'+escapeHtml(q.id)+'">Sửa</button>':'')+'</div></article>').join("")||'<p class="exam-muted">Không tìm thấy câu hỏi phù hợp.</p>';
+    bankList.innerHTML=filtered.slice(0,80).map(q=>'<article class="question-bank-item"><div><b>'+escapeHtml(q.question)+'</b><small>'+escapeHtml(q.grade)+' · '+escapeHtml(q.topic)+(q.id.startsWith("CUSTOM-")?' · Câu tự thêm':' · Câu hỏi gốc')+' · '+(q.cognitiveLevel||"Chưa phân loại")+' · '+(q.difficulty||"Chưa rõ độ khó")+'</small><div class="question-meta-editor"><select data-level-for="'+escapeHtml(q.id)+'" aria-label="Mức nhận thức"><option value="">Chưa phân loại</option>'+LEVELS.map(x=>'<option '+(q.cognitiveLevel===x?"selected":"")+' value="'+x+'">'+x+'</option>').join("")+'</select><select data-difficulty-for="'+escapeHtml(q.id)+'" aria-label="Độ khó"><option value="">Chưa phân loại</option>'+DIFFICULTIES.map(x=>'<option '+(q.difficulty===x?"selected":"")+' value="'+x+'">'+x+'</option>').join("")+'</select><button type="button" class="secondary" data-save-meta="'+escapeHtml(q.id)+'">Lưu phân loại</button></div></div><div class="question-bank-actions"><button type="button" class="secondary" data-question-preview="'+escapeHtml(q.id)+'">Xem đáp án</button>'+(q.id.startsWith("CUSTOM-")?'<button type="button" class="secondary" data-question-edit="'+escapeHtml(q.id)+'">Sửa</button>':'')+'</div></article>').join("")||'<p class="exam-muted">Không tìm thấy câu hỏi phù hợp.</p>';
     bankList.querySelectorAll("[data-question-preview]").forEach(button=>button.addEventListener("click",()=>{
       const q=all.find(item=>item.id===button.dataset.questionPreview);if(!q)return;
       let detail=root.querySelector("#questionDetail");if(!detail){detail=document.createElement("article");detail.id="questionDetail";detail.className="question-detail";bankList.prepend(detail);}
       detail.innerHTML='<b>'+escapeHtml(q.question)+'</b><ol type="A">'+q.options.map(option=>'<li>'+escapeHtml(option)+'</li>').join("")+'</ol><p><strong>Đáp án:</strong> '+String.fromCharCode(65+q.correctIndex)+'. '+escapeHtml(q.options[q.correctIndex])+'</p><p>'+escapeHtml(q.explanation||"Chưa có giải thích.")+'</p>';
     }));
     bankList.querySelectorAll("[data-question-edit]").forEach(button=>button.addEventListener("click",()=>renderTeacherAssignments(root,null,null,button.dataset.questionEdit)));
+    bankList.querySelectorAll("[data-save-meta]").forEach(button=>button.addEventListener("click",()=>{
+      const id=button.dataset.saveMeta,level=bankList.querySelector('[data-level-for="'+id+'"]').value,difficulty=bankList.querySelector('[data-difficulty-for="'+id+'"]').value;
+      const meta=readQuestionMeta();meta[id]={cognitiveLevel:level||null,difficulty:difficulty||null};
+      try{localStorage.setItem(META_STORAGE_KEY,JSON.stringify(meta));}catch{window.alert("Không thể lưu phân loại. Bộ nhớ trình duyệt có thể đã đầy.");return;}
+      renderTeacherAssignments(root);
+    }));
   }
   [bankSearch,bankGrade,bankTopic].forEach(el=>el.addEventListener(el===bankSearch?"input":"change",renderBank));renderBank();
   root.querySelector("#customQuestionForm").addEventListener("submit",event=>{
