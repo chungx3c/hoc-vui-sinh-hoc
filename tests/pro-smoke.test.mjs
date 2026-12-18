@@ -136,6 +136,13 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /bankTopic/);
   assert.match(source, /bankLevel/);
   assert.match(source, /bankDifficulty/);
+  assert.match(source, /questionQualityStats/);
+  assert.match(source, /renderQualityStats/);
+  assert.match(source, /Theo khối lớp/);
+  assert.match(source, /Theo mức nhận thức/);
+  assert.match(source, /Theo độ khó/);
+  assert.match(source, /Theo chủ đề/);
+  assert.match(source, /Chưa phân loại/);
   assert.match(source, /q\.cognitiveLevel===bankLevel\.value/);
   assert.match(source, /q\.difficulty===bankDifficulty\.value/);
   assert.match(source, /Xem đáp án/);
