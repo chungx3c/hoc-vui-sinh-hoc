@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   shuffle,
   selectQuestions,
@@ -93,6 +95,11 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.equal(summary.unlockedBadges, 4);
   assert.equal(summary.gradeStats["Chưa phân loại"].attempts, 50);
   assert.ok(summary.gradeStats["Chưa phân loại"].average >= 80);
+});
+
+test("PRO app module passes the JavaScript syntax check", () => {
+  const appPath = fileURLToPath(new URL("../pro/assets/js/app.js", import.meta.url));
+  execFileSync(process.execPath, ["--check", appPath]);
 });
 
 test("PRO page loads catalog before game controller and app module", async () => {
