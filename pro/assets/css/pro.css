@@ -34,3 +34,49 @@
 /* Trò chơi tương tác PRO: ghép cặp, ô chữ, câu cá */
 .special-panel{margin:20px 0;padding:clamp(16px,3vw,26px)}.special-instruction{font-size:12px;line-height:1.7;color:#647b70;margin:0 0 18px}.matching-columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}.matching-columns>div{display:grid;align-content:start;gap:9px}.matching-columns h3,.cross-clues h3{font-size:10px;letter-spacing:.08em;color:#688477;margin:0 0 3px}.match-tile{min-height:52px;padding:12px;border:1px solid #e1eae3;border-radius:10px;background:#fff;color:#365b49;font:inherit;font-size:11px;line-height:1.5;text-align:left;cursor:pointer;overflow-wrap:anywhere}.match-tile.is-selected{border-color:#4b9b70;background:#edf7ef}.match-tile.is-found{border-color:#b7ddc3;background:#eaf6ed;color:#427153;opacity:.75}.match-tile:disabled{cursor:default}.special-status{margin-top:16px;padding:11px 13px;border-radius:9px;background:#eff6f0;color:#456b52;font-size:11px}.special-status.is-warning{background:#fff5e7;color:#8b6531}.special-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:17px}.special-result{max-width:650px;margin:24px auto;text-align:center;padding:32px 18px;background:linear-gradient(120deg,#e8f5eb,#f4f8ef)}.special-result .game-icon{margin:0 auto 12px}.special-result h2{font-size:22px}.special-score{font-size:27px;font-weight:800;color:#287b52}.special-result p:not(.special-score){font-size:11px;color:#74877c}.cross-active-clue{padding:13px 15px;border-radius:10px;background:#f0f7f1;color:#315e43}.cross-active-clue b{font-size:10px;color:#26754d}.cross-active-clue p{font-size:12px;line-height:1.6;margin:5px 0 0}.cross-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.85fr);gap:18px;margin-top:16px}.cross-board{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:440px;aspect-ratio:1}.cross-tile{min-width:0;min-height:0;border:1px solid #c8dfce;border-radius:3px;background:#fff;color:#23583b;font:700 clamp(10px,2vw,17px)/1.2 "Be Vietnam Pro",Arial,sans-serif;text-align:center;padding:0;cursor:pointer}.cross-tile.is-black{background:#254c3d;border-color:#254c3d}.cross-tile.is-active{background:#e1f3e4;border-color:#5b9d6b}.cross-clues{display:grid;align-content:start;gap:7px}.cross-clue{padding:9px 10px;border:1px solid #e4ece5;border-radius:8px;background:#fff;color:#536f60;font:inherit;font-size:10px;line-height:1.5;text-align:left;cursor:pointer}.cross-clue b{color:#2d7750}.cross-clue.is-selected{border-color:#62a578;background:#eef7ef}.cross-input-label{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:10px;color:#657d70}.cross-input-label input{width:42px;height:38px;border:1px solid #cbded0;border-radius:8px;text-align:center;text-transform:uppercase;font:700 18px inherit}.fishing-panel{overflow:hidden}.fish-score-row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;color:#4d7861}.fishing-pond{position:relative;margin-top:13px;min-height:310px;padding:22px 16px;border-radius:15px;background:linear-gradient(#c9f0f2 0 27%,#65c8d4 27%,#16869a 100%);overflow:hidden}.pond-sun{position:absolute;right:20px;top:10px;font-size:28px}.pond-water{text-align:center;padding:12px;color:#e4ffff;font-size:22px;letter-spacing:5px}.fishing-prompt{position:relative;margin:8px auto 6px;max-width:700px;padding:16px;border-radius:12px;background:#ffffffed;color:#244d3d;font-size:clamp(14px,2.5vw,18px);font-weight:800;line-height:1.6;text-align:center}.fishing-pond>p{text-align:center;color:#efffff;font-size:10px}.fish-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:700px;margin:15px auto 0}.fish-choice{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 12px;border:1px solid #ffffffa8;border-radius:11px;background:#ffffffed;color:#315b4c;text-align:left;font:inherit;font-size:11px;cursor:pointer}.fish-choice span{font-size:23px}.fish-choice b{font-weight:700;line-height:1.5}.fish-choice.is-caught{background:#e4f8e7;border-color:#3c9c64}.fish-choice.is-missed{background:#fff0e9;border-color:#d98c6e}.fish-choice:disabled{cursor:default}
 @media(max-width:650px){.matching-columns{grid-template-columns:1fr}.cross-layout{grid-template-columns:1fr}.cross-board{max-width:100%;gap:2px}.cross-clues{grid-template-columns:1fr 1fr}.fish-options{grid-template-columns:1fr}.fishing-pond{padding:15px 10px;min-height:0}.special-actions{flex-direction:column}.special-actions button{width:100%}.fish-score-row{font-size:9px}}
+
+
+/* PRO dashboard refresh · 0.4 */
+.dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0 14px}
+.stat-card{position:relative;display:grid;gap:7px;min-width:0;padding:18px;background:#fff;border:1px solid #e5ede7;border-radius:15px;box-shadow:0 10px 26px #183b3410;overflow:hidden}
+.stat-card:after{content:"";position:absolute;width:74px;height:74px;border-radius:50%;right:-28px;top:-29px;background:#eef7f0}
+.stat-primary{background:linear-gradient(140deg,#164c3b,#217b58);border-color:#1e684d;color:#fff}
+.stat-primary:after{background:#ffffff12}
+.stat-icon{font-size:21px;position:relative;z-index:1}
+.stat-label{font-size:10px;color:#71847a;font-weight:700}
+.stat-card strong{font-size:29px;line-height:1.1;letter-spacing:-.04em;color:#234b39;font-variant-numeric:tabular-nums}
+.stat-card small{font-size:9px;color:#92a097}
+.stat-primary .stat-label,.stat-primary small{color:#c3e0d0}
+.stat-primary strong{color:#fff}
+.dashboard-main-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,.85fr);gap:14px;margin-top:14px}
+.dashboard-activity,.dashboard-start{min-width:0}
+.activity-list{display:grid;margin-top:13px}
+.activity-row{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #edf1ee;min-width:0}
+.activity-icon{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:11px;background:#edf6ef;font-size:17px}
+.activity-copy{display:grid;gap:4px;min-width:0;flex:1}
+.activity-copy b{font-size:10px;color:#315443;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.activity-copy small,.activity-row>strong small{font-size:9px;color:#8a9a90;font-weight:500}
+.activity-row>strong{font-size:13px;color:#28764f;text-align:right;white-space:nowrap}
+.activity-row>strong small{display:block;margin-top:2px}
+.activity-empty{display:grid;justify-items:center;text-align:center;padding:23px 12px;color:#74877b}
+.activity-empty>span{font-size:30px;margin-bottom:7px}
+.activity-empty b{font-size:11px;color:#365b47}
+.activity-empty p{max-width:300px;font-size:10px;line-height:1.7;margin:6px 0}
+.local-note{margin:12px 0 0;padding:10px 11px;border-radius:9px;background:#f5f8f5;color:#87958c;font-size:9px;line-height:1.6}
+.dashboard-start{background:linear-gradient(145deg,#f0f7f1,#fff 65%);border-color:#e0ece2}
+.dashboard-start>p:not(.eyebrow){font-size:10px;color:#7b8c82;line-height:1.7}
+.start-action{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-top:1px solid #e4ece5;background:transparent;text-align:left;color:#315543;cursor:pointer;font:inherit}
+.start-action>span:first-child{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#fff;font-size:17px}
+.start-action>span:nth-child(2){display:grid;gap:4px;flex:1}
+.start-action b{font-size:10px}
+.start-action small{font-size:9px;color:#819187}
+.start-action i{font-style:normal;color:#7e9a88}
+.dashboard-grades{margin-top:23px}
+.dashboard-grades .section-heading{margin:0 0 12px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bc9a8;outline-offset:2px}
+.pro-button,.quick-card,.grade-card,.match-tile,.cross-tile,.cross-clue,.fish-choice,.play-answer,.start-action{transition:transform .16s ease,border-color .16s ease,background-color .16s ease,box-shadow .16s ease}
+.pro-button:hover,.quick-card:hover,.grade-card:hover,.match-tile:hover,.cross-clue:hover,.fish-choice:hover,.play-answer:hover,.start-action:hover{border-color:#a7cdb0;box-shadow:0 7px 18px #173c2a12}
+.pro-button:active,.quick-card:active,.grade-card:active,.match-tile:active,.fish-choice:active{transform:translateY(1px)}
+@media(max-width:1050px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-main-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.dashboard-stats{gap:9px;margin:14px 0}.stat-card{padding:13px;border-radius:12px}.stat-card strong{font-size:25px}.stat-label{font-size:9px}.dashboard-main-grid{gap:10px}.activity-row{gap:8px}.activity-copy b{font-size:9px}.dashboard-start{padding:16px}.dashboard-grades{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
