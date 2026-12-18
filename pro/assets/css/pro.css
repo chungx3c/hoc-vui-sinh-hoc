@@ -96,3 +96,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .activity-export .pro-button{padding:8px 10px;font-size:9px}
 .activity-export .pro-button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.activity-export{width:100%;justify-content:flex-start}.activity-export .pro-button{flex:1}}
+
+
+/* Student progress and achievement cards */
+.progress-panel{margin-top:15px;padding:18px}
+.achievement-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 20px}
+.achievement-card{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:9px;min-width:0;padding:12px;border:1px solid #e4ece5;border-radius:11px;background:#fbfdfb}
+.achievement-card>span{font-size:23px;filter:grayscale(1);opacity:.5}
+.achievement-card>div{display:grid;gap:4px;min-width:0}
+.achievement-card b{font-size:10px;color:#345744}
+.achievement-card small{font-size:9px;line-height:1.5;color:#829188}
+.achievement-card>strong{grid-column:2;font-size:8px;letter-spacing:.04em;color:#9aa79f}
+.achievement-card.is-unlocked{border-color:#c9e3d0;background:#f0f8f1}
+.achievement-card.is-unlocked>span{filter:none;opacity:1}
+.achievement-card.is-unlocked>strong{color:#278052}
+.grade-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px}
+.grade-progress-heading b{font-size:11px;color:#345744}
+.grade-progress-heading small{font-size:9px;color:#8a9a90}
+.grade-progress-list{display:grid;gap:11px}
+.grade-progress-row{display:grid;grid-template-columns:65px minmax(60px,1fr) 48px 65px;align-items:center;gap:9px}
+.grade-progress-row>span{font-size:10px;font-weight:700;color:#526f5e}
+.grade-progress-row>b{font-size:9px;text-align:right;color:#3b7352}
+.grade-progress-row>small{font-size:9px;text-align:right;color:#8a9a90}
+.grade-progress-track{height:7px;border-radius:10px;background:#edf2ee;overflow:hidden}
+.grade-progress-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8dc79b,#278052)}
+@media(max-width:850px){.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.progress-panel{padding:14px}.achievement-card{padding:9px;gap:7px}.grade-progress-row{grid-template-columns:53px minmax(45px,1fr) 42px 58px;gap:6px}.grade-progress-heading{align-items:flex-start;flex-direction:column}}
