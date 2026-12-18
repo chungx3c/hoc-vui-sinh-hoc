@@ -14,11 +14,14 @@ export function recordActivity(activity) {
   if (!activity || !Number.isFinite(Number(activity.total)) || Number(activity.total) <= 0) return false;
   const total = Math.max(0, Math.round(Number(activity.total)));
   const score = Math.min(total, Math.max(0, Math.round(Number(activity.score) || 0)));
+  const rawGrade = String(activity.grade || "").trim().toLocaleLowerCase("vi");
+  const gradeMatch = rawGrade.match(/(?:lớp\s*)?(10|11|12)/);
+  const grade = gradeMatch ? "Lớp " + gradeMatch[1] : (rawGrade ? String(activity.grade).slice(0, 30) : "Chưa phân loại");
   const item = {
     id: `ACT-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
     type: String(activity.type || "game").slice(0, 20),
     title: String(activity.title || "Hoạt động học tập").slice(0, 120),
-    grade: String(activity.grade || "").slice(0, 30),
+    grade,
     score,
     total,
     percent: Math.round(score / total * 100),
@@ -39,6 +42,18 @@ export function getProgressSummary() {
   const average = attempts
     ? Math.round(items.reduce((sum, item) => sum + (Number(item.percent) || 0), 0) / attempts)
     : 0;
+  const dateKey = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  const dailyStats = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - (6 - index));
+    const key = dateKey(date);
+    const dayItems = items.filter(item => {
+      const completed = new Date(item.completedAt);
+      return Number.isFinite(completed.getTime()) && dateKey(completed) === key;
+    });
+    return { date: key, label: date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }), attempts: dayItems.length, average: dayItems.length ? Math.round(dayItems.reduce((sum, item) => sum + (Number(item.percent) || 0), 0) / dayItems.length) : 0 };
+  });
   const badges = [
     { id: "first", icon: "🌱", title: "Khởi động", detail: "Hoàn thành lượt học đầu tiên", unlocked: attempts >= 1 },
     { id: "five", icon: "🔥", title: "Nỗ lực", detail: "Hoàn thành 5 lượt học", unlocked: attempts >= 5 },
@@ -64,6 +79,7 @@ export function getProgressSummary() {
     badges,
     unlockedBadges: badges.filter(badge => badge.unlocked).length,
     gradeStats,
+    dailyStats,
     storageKey: STORAGE_KEY
   };
 }
