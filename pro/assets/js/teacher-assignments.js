@@ -1,5 +1,6 @@
 import { selectQuestions, selectQuestionsByMatrix } from "./exam-core.mjs";
 import { getProgressSummary } from "./progress-store.js";
+import { parseQuestionCSV } from "./question-import.mjs";
 
 const STORAGE_KEY="bioTeacherAssignments";
 const QUESTION_STORAGE_KEY="bioTeacherCustomQuestions";
@@ -61,6 +62,12 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
         <label>Độ khó<select id="bankDifficulty"><option value="">Tất cả độ khó</option>${DIFFICULTIES.map(x=>'<option>'+x+'</option>').join("")}</select></label>
       </div>
       <p id="bankCount" class="exam-muted" aria-live="polite"></p><div id="bankList" class="question-bank-list"></div>
+      <section class="question-import-box" aria-labelledby="questionImportTitle">
+        <div><h3 id="questionImportTitle">Nhập ngân hàng câu hỏi hàng loạt</h3><p class="exam-muted">Tải mẫu CSV, điền dữ liệu rồi chọn tệp để kiểm tra. Hệ thống sẽ bỏ qua câu trùng, báo dòng lỗi và chỉ lưu khi giáo viên xác nhận.</p></div>
+        <div class="question-import-actions"><button type="button" class="secondary" id="downloadQuestionTemplate">Tải file mẫu CSV</button><label class="secondary import-file-label" for="questionCSVFile">Chọn tệp CSV</label><input id="questionCSVFile" type="file" accept=".csv,text/csv"></div>
+        <div id="questionImportPreview" class="question-import-preview" aria-live="polite">Chưa chọn tệp.</div>
+        <button type="button" class="primary" id="confirmQuestionImport" disabled>Nhập câu hỏi hợp lệ vào ngân hàng</button>
+      </section>
       <form id="customQuestionForm" class="custom-question-form">
         <h3>${editingQuestion?"Chỉnh sửa câu hỏi tự thêm":"Thêm câu hỏi mới"}</h3>
         <div class="custom-question-grid">
@@ -172,6 +179,38 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     }));
   }
   [bankSearch,bankGrade,bankTopic,bankLevel,bankDifficulty].forEach(el=>el.addEventListener(el===bankSearch?"input":"change",renderBank));renderBank();
+  let pendingQuestionImport=null;
+  const importPreview=root.querySelector("#questionImportPreview"),confirmImport=root.querySelector("#confirmQuestionImport"),csvInput=root.querySelector("#questionCSVFile");
+  root.querySelector("#downloadQuestionTemplate").addEventListener("click",()=>{
+    const header=["grade","topic","question","optionA","optionB","optionC","optionD","correctAnswer","difficulty","cognitiveLevel","explanation"];
+    const example=["10","Cấu trúc tế bào","Bào quan nào tham gia tổng hợp protein?","Ribosome","Lysosome","Không bào","Lục lạp","A","Trung bình","Thông hiểu","Ribosome là nơi tổng hợp protein."];
+    const csv="\\uFEFF"+[header,example].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");
+    link.href=url;link.download="mau-ngan-hang-cau-hoi-sinh-hoc.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  csvInput.addEventListener("change",async()=>{
+    pendingQuestionImport=null;confirmImport.disabled=true;
+    const file=csvInput.files?.[0];if(!file){importPreview.textContent="Chưa chọn tệp.";return;}
+    if(file.size>2*1024*1024){importPreview.textContent="Tệp vượt quá 2 MB. Vui lòng chia nhỏ dữ liệu.";return;}
+    try{
+      const result=parseQuestionCSV(await file.text(),all);
+      pendingQuestionImport=result;
+      const room=Math.max(0,300-readCustomQuestions().length);
+      const accepted=result.records.slice(0,room);
+      const overflow=result.records.length-accepted.length;
+      pendingQuestionImport.records=accepted;
+      importPreview.innerHTML='<strong>'+result.total+' dòng dữ liệu</strong><p>'+accepted.length+' câu hợp lệ để nhập · '+result.duplicates+' câu trùng được bỏ qua · '+result.errors.length+' dòng lỗi'+(overflow?' · '+overflow+' câu vượt giới hạn 300 câu tự thêm':'')+'</p>'+(result.errors.length?'<ul>'+result.errors.slice(0,8).map(error=>'<li>'+escapeHtml(error)+'</li>').join("")+'</ul>':"")+(result.errors.length>8?'<small>Còn '+(result.errors.length-8)+' dòng lỗi khác.</small>':"");
+      confirmImport.disabled=!accepted.length;
+    }catch(error){importPreview.textContent=error.message||"Không thể đọc tệp CSV.";pendingQuestionImport=null;}
+  });
+  confirmImport.addEventListener("click",()=>{
+    if(!pendingQuestionImport?.records?.length)return;
+    const saved=readCustomQuestions(),next=[...pendingQuestionImport.records,...saved].slice(0,300);
+    try{localStorage.setItem(QUESTION_STORAGE_KEY,JSON.stringify(next));}
+    catch{window.alert("Không thể nhập dữ liệu. Bộ nhớ trình duyệt có thể đã đầy.");return;}
+    window.alert("Đã nhập "+pendingQuestionImport.records.length+" câu hỏi vào ngân hàng trên trình duyệt này.");
+    pendingQuestionImport=null;renderTeacherAssignments(root);
+  });
   root.querySelector("#customQuestionForm").addEventListener("submit",event=>{
     event.preventDefault();
     const question=root.querySelector("#customStem").value.trim(),topic=root.querySelector("#customTopic").value.trim();
