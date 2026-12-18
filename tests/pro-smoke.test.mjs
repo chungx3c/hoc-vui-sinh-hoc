@@ -66,13 +66,13 @@ test("progress store rejects invalid attempts and retains only 50 recent records
     setItem: (key, value) => values.set(key, String(value))
   };
   const context = { localStorage };
-  vm.runInNewContext(source + "\nglobalThis.api={recordActivity,getProgressSummary};", context);
-  const api = context.api;
+  vm.runInNewContext(source + "\nglobalThis.api={recordActivity,getProgressSummary,getStudentProfile,saveStudentProfile};", context);
+  const api = context.api;\n  assert.equal(api.getStudentProfile().grade, "Lớp 10");\n  assert.equal(api.saveStudentProfile({name:"Học sinh thử",grade:"Lớp 12",goal:"Ôn tập mỗi ngày"}), true);\n  assert.equal(api.getStudentProfile().name, "Học sinh thử");\n  assert.equal(api.getStudentProfile().grade, "Lớp 12");
   assert.equal(api.recordActivity({ score: 1, total: 0 }), false);
   assert.equal(api.recordActivity({ score: 8, total: 10, grade: "10", completedAt: new Date().toISOString() }), true);
   const normalized = api.getProgressSummary();
   assert.equal(normalized.gradeStats["Lớp 10"].attempts, 1);
-  assert.equal(normalized.dailyStats.length, 7);
+  assert.equal(normalized.dailyStats.length, 7);\n  assert.equal(normalized.lessonStats[0].title, "Hoạt động học tập");
   assert.ok(normalized.dailyStats.some(day => day.attempts === 1));
 
   for (let i = 0; i < 55; i++) {
@@ -111,7 +111,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
   assert.equal(app.includes('document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener'), false);
   assert.match(app, /data-export-progress="csv"/);
   assert.match(app, /data-export-progress="json"/);
-  assert.match(app, /Huy hiệu thành tích/);
+  assert.match(app, /Huy hiệu thành tích/);\n  assert.match(app, /Hồ sơ học sinh/);\n  assert.match(app, /Kết quả theo nội dung/);\n  assert.match(app, /studentProfileForm/);\n  assert.match(css, /\.student-profile-form/);\n  assert.match(css, /\.lesson-stat-meter/);
   assert.match(app, /Hoạt động theo khối lớp/);
   assert.match(app, /Tiến bộ trong 7 ngày/);
   assert.match(app, /trend-chart/);
