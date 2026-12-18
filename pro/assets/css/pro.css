@@ -173,3 +173,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .assignment-edit-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .assignment-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 @media(max-width:600px){.assignment-edit-actions{width:100%}.assignment-edit-actions button{flex:1}.assignment-actions button{padding:7px 9px;font-size:10px}}
+
+/* Teacher question bank */
+.question-bank-toolbar{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(150px,1fr));gap:10px;margin:15px 0}
+.question-bank-toolbar label,.custom-question-grid label{display:grid;gap:6px;color:#60776a;font-size:10px;font-weight:700}
+.question-bank-toolbar input,.question-bank-toolbar select,.custom-question-grid input,.custom-question-grid select,.custom-question-grid textarea{width:100%;min-width:0;border:1px solid #dce8df;border-radius:8px;padding:10px;background:#fff;color:#315544;font:inherit;font-size:11px}
+.question-bank-list{display:grid;gap:8px;max-height:560px;overflow:auto}
+.question-bank-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #e7eee8;border-radius:10px;background:#fff}
+.question-bank-item>div:first-child{display:grid;gap:5px;min-width:0}
+.question-bank-item b{font-size:11px;line-height:1.6;color:#315543}
+.question-bank-item small{font-size:9px;color:#819187}
+.question-bank-actions{display:flex;gap:6px;flex-shrink:0}
+.question-bank-actions button{font-size:9px;padding:8px}
+.question-detail{padding:14px;border:1px solid #b9d8c0;border-radius:10px;background:#f3faf4;color:#365b47;font-size:11px;line-height:1.7}
+.question-detail ol{padding-left:22px}
+.custom-question-form{margin-top:20px;padding-top:18px;border-top:1px solid #e7eee8}
+.custom-question-form h3{font-size:14px;color:#315543;margin:0 0 13px}
+.custom-question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.custom-question-wide{grid-column:1/-1}
+.custom-question-grid textarea{resize:vertical;line-height:1.6}
+@media(max-width:700px){.question-bank-toolbar,.custom-question-grid{grid-template-columns:1fr}.custom-question-wide{grid-column:auto}.question-bank-item{align-items:flex-start;flex-direction:column}.question-bank-actions{width:100%}.question-bank-actions button{flex:1}}
