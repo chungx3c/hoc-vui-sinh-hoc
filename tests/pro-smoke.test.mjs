@@ -76,6 +76,8 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.equal(summary.attempts, 50);
   assert.equal(summary.recent.length, 4);
   assert.equal(summary.recent[0].title, "Lượt 54");
+  assert.equal(summary.items.length, 50);
+  assert.equal(summary.items[0].title, "Lượt 54");
 });
 
 test("PRO page loads catalog before game controller and app module", async () => {
@@ -97,6 +99,11 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
   assert.match(home, /href="pro\//);
   assert.match(app, /event\.key==="Escape"/);
   assert.equal(app.includes('document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener'), false);
+  assert.match(app, /data-export-progress="csv"/);
+  assert.match(app, /data-export-progress="json"/);
+  assert.match(app, /URL\.createObjectURL/);
+  assert.match(app, /application\\/json/);
+  assert.match(app, /text\\/csv/);
   assert.match(css, /@media\(max-width:650px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
