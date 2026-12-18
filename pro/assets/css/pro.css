@@ -193,3 +193,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .custom-question-wide{grid-column:1/-1}
 .custom-question-grid textarea{resize:vertical;line-height:1.6}
 @media(max-width:700px){.question-bank-toolbar,.custom-question-grid{grid-template-columns:1fr}.custom-question-wide{grid-column:auto}.question-bank-item{align-items:flex-start;flex-direction:column}.question-bank-actions{width:100%}.question-bank-actions button{flex:1}}
+
+/* Question classification and cognitive matrix */
+.question-meta-editor{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.question-meta-editor select{max-width:150px;min-width:105px;padding:6px 8px;border:1px solid #dce8df;border-radius:7px;background:#fff;color:#486354;font-size:9px}
+.question-meta-editor button{padding:6px 9px;font-size:9px}
+.teacher-question-bank .question-bank-item>div:first-child{flex:1}
+.exam-form #assignmentMatrix{max-width:100%}
