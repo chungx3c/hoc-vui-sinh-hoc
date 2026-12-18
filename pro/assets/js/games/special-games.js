@@ -14,6 +14,7 @@
   }
   function result(game, score, total, unit) {
     stopTimer();
+    window.bioProgressStore?.recordActivity({type:"game",title:game.title,grade:game.grade,score,total});
     frame(game, '<section class="panel special-result"><div class="game-icon">🏆</div><h2>Hoàn thành lượt chơi!</h2><p class="special-score">'+score+' / '+total+' '+unit+'</p><p>Kết quả chỉ lưu trong phiên hiện tại, chưa đồng bộ tài khoản.</p><div class="special-actions"><button class="pro-button primary" data-special-replay="'+esc(game.id)+'">Chơi lại</button>'+backButton+'</div></section>');
   }
   function startMatching(game) {
