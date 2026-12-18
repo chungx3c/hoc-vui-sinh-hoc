@@ -112,6 +112,13 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /data-edit=/);
   assert.match(source, /cancelAssignmentEdit/);
   assert.match(source, /Cập nhật bản nháp/);
+  assert.match(source, /bioTeacherCustomQuestions/);
+  assert.match(source, /bankSearch/);
+  assert.match(source, /bankGrade/);
+  assert.match(source, /bankTopic/);
+  assert.match(source, /Xem đáp án/);
+  assert.match(source, /Thêm vào ngân hàng/);
+  assert.match(source, /Cập nhật câu hỏi/);
 });
 
 test("PRO app module passes the JavaScript syntax check", () => {
