@@ -63,6 +63,8 @@ export function renderTeacherAssignments(root,previewId=null,editId=null){
     const pool=all.filter(q=>q.grade===gradeEl.value&&(topicEl.value==="Tất cả chủ đề"||q.topic===topicEl.value));
     const sizes=[5,10,15,20,30,40].filter(n=>n<pool.length);
     if(pool.length)sizes.push(pool.length);
+    if(editing&&editing.questions?.length<=pool.length&&!sizes.includes(editing.questions.length))sizes.push(editing.questions.length);
+    sizes.sort((a,b)=>a-b);
     const available=sizes.length?sizes:[pool.length];
     countEl.innerHTML=available.map((n,i)=>`<option value="${n}" ${n===(editing?.questions?.length||available[0])?"selected":i===0?"selected":""}>${n===pool.length?"Toàn bộ ("+n+" câu)":n+" câu"}</option>`).join("");
     countEl.disabled=!pool.length;
