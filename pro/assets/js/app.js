@@ -41,6 +41,12 @@ function renderOverview(){
       <article class="stat-card"><span class="stat-icon">📚</span><span class="stat-label">Bài học tham khảo</span><strong>${lessonCount}</strong><small>Chương trình Sinh học 10–12</small></article>
       <article class="stat-card"><span class="stat-icon">🧠</span><span class="stat-label">Câu hỏi ôn tập</span><strong>${questionCount}</strong><small>Ngân hàng câu hỏi hiện có</small></article>
     </section>
+    <section class="panel progress-panel" aria-label="Tiến độ và thành tích">
+      <div class="panel-title"><div><p class="eyebrow">TIẾN BỘ CỦA BẠN</p><h2>Huy hiệu thành tích</h2></div><span class="tag">${progress.unlockedBadges}/${progress.badges.length} đã mở</span></div>
+      <div class="achievement-grid">${progress.badges.map(badge=>`<article class="achievement-card ${badge.unlocked?"is-unlocked":"is-locked"}"><span>${badge.icon}</span><div><b>${esc(badge.title)}</b><small>${esc(badge.detail)}</small></div><strong>${badge.unlocked?"ĐÃ MỞ":"CHƯA MỞ"}</strong></article>`).join("")}</div>
+      <div class="grade-progress-heading"><b>Hoạt động theo khối lớp</b><small>Số lượt đã lưu trên thiết bị này</small></div>
+      <div class="grade-progress-list">${["Lớp 10","Lớp 11","Lớp 12"].map(grade=>{const stat=progress.gradeStats[grade]||{attempts:0,average:0};const width=progress.attempts?Math.round(stat.attempts/progress.attempts*100):0;return `<div class="grade-progress-row"><span>${grade}</span><div class="grade-progress-track"><i style="width:${width}%"></i></div><b>${stat.attempts} lượt</b><small>${stat.attempts?stat.average+"% TB":"Chưa có"}</small></div>`;}).join("")}</div>
+    </section>
     <div class="dashboard-main-grid">
       <section class="panel dashboard-activity"><div class="panel-title"><div><p class="eyebrow">DẤU MỐC CỦA BẠN</p><h2>Hoạt động gần đây</h2></div><div class="activity-export"><button class="pro-button" type="button" data-export-progress="csv" ${progress.attempts?"":"disabled"}>Tải CSV</button><button class="pro-button" type="button" data-export-progress="json" ${progress.attempts?"":"disabled"}>Tải JSON</button></div></div><div class="activity-list">${recent}</div><p class="local-note">🔒 Lịch sử chỉ nằm trong trình duyệt này; xóa dữ liệu trình duyệt có thể làm mất lịch sử. Chưa đồng bộ lên máy chủ.</p></section>
       <section class="panel dashboard-start"><p class="eyebrow">BẮT ĐẦU NGAY</p><h2>Mỗi ngày một bước tiến</h2><p>Chọn hoạt động phù hợp với mục tiêu học tập hôm nay.</p>
