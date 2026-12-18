@@ -1,11 +1,15 @@
-import { selectQuestions } from "./exam-core.mjs";
+import { selectQuestions, selectQuestionsByMatrix } from "./exam-core.mjs";
 import { getProgressSummary } from "./progress-store.js";
 
 const STORAGE_KEY="bioTeacherAssignments";
 const QUESTION_STORAGE_KEY="bioTeacherCustomQuestions";
+const META_STORAGE_KEY="bioTeacherQuestionMetadata";
+const LEVELS=["Nhận biết","Thông hiểu","Vận dụng","Vận dụng cao"];
+const DIFFICULTIES=["Dễ","Trung bình","Khó"];
+const readQuestionMeta=()=>{try{const data=JSON.parse(localStorage.getItem(META_STORAGE_KEY)||"{}");return data&&typeof data==="object"?data:{};}catch{return {};}};
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const readCustomQuestions=()=>{try{const data=JSON.parse(localStorage.getItem(QUESTION_STORAGE_KEY)||"[]");return Array.isArray(data)?data:[];}catch{return [];}};
-const getRecords=()=>[...(Array.isArray(window.bioQuestionRecords)?window.bioQuestionRecords:[]),...readCustomQuestions()];
+const getRecords=()=>[...(Array.isArray(window.bioQuestionRecords)?window.bioQuestionRecords:[]),...readCustomQuestions()].map(q=>({...q,...(readQuestionMeta()[q.id]||{})}));
 const readAssignments=()=>{
   try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[];}
   catch{return [];}
@@ -37,6 +41,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
         <label>Khối lớp<select id="assignmentGrade">${grades.map(g=>`<option ${g===grade?"selected":""}>${g}</option>`).join("")}</select></label>
         <label>Chủ đề<select id="assignmentTopic"><option>Tất cả chủ đề</option>${topics.map(t=>`<option ${editing?.topic===t?"selected":""}>${escapeHtml(t)}</option>`).join("")}</select></label>
         <label>Số câu<select id="assignmentCount"></select></label>
+        <label>Ma trận đề<select id="assignmentMatrix"><option value="random">Ngẫu nhiên theo ngân hàng</option><option value="cognitive">Nhận biết 20% · Thông hiểu 30% · Vận dụng 30% · Vận dụng cao 20%</option></select></label>
         <label>Thời gian<select id="assignmentDuration">${[10,15,20,30,45,60].map(n=>`<option value="${n}" ${n===(editing?.duration||20)?"selected":""}>${n} phút</option>`).join("")}</select></label>
         <label>Hạn hoàn thành (không bắt buộc)<input id="assignmentDue" type="datetime-local" value="${editing?.dueAt?escapeHtml(new Date(new Date(editing.dueAt).getTime()-new Date(editing.dueAt).getTimezoneOffset()*60000).toISOString().slice(0,16)):""}"></label>
         <div class="exam-form-actions"><span id="assignmentPoolCount"></span><div class="assignment-edit-actions">${editing?'<button class="secondary" type="button" id="cancelAssignmentEdit">Hủy sửa</button>':""}<button class="primary" type="submit">${editing?"Cập nhật bản nháp":"Lưu bản nháp →"}</button></div></div>
@@ -60,6 +65,8 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
           <label>Chủ đề<input id="customTopic" maxlength="80" required value="${escapeHtml(editingQuestion?.topic||"")}" placeholder="Ví dụ: Cấu trúc tế bào"></label>
           <label class="custom-question-wide">Nội dung câu hỏi<textarea id="customStem" maxlength="500" required>${escapeHtml(editingQuestion?.question||"")}</textarea></label>
           ${[0,1,2,3].map(i=>'<label>Phương án '+String.fromCharCode(65+i)+'<input id="customOption'+i+'" maxlength="250" required value="'+escapeHtml(editingQuestion?.options?.[i]||"")+'"></label>').join("")}
+          <label>Độ khó<select id="customDifficulty">${DIFFICULTIES.map(x=>`<option ${x===(editingQuestion?.difficulty||"Trung bình")?"selected":""}>${x}</option>`).join("")}</select></label>
+          <label>Mức nhận thức<select id="customCognitive">${LEVELS.map(x=>`<option ${x===(editingQuestion?.cognitiveLevel||"Nhận biết")?"selected":""}>${x}</option>`).join("")}</select></label>
           <label>Đáp án<select id="customCorrect">${[0,1,2,3].map(i=>'<option value="'+i+'" '+(i===(editingQuestion?.correctIndex??0)?"selected":"")+'>'+String.fromCharCode(65+i)+'</option>').join("")}</select></label>
           <label class="custom-question-wide">Giải thích<textarea id="customExplanation" maxlength="500">${escapeHtml(editingQuestion?.explanation||"")}</textarea></label>
         </div>
@@ -111,12 +118,14 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     if(!title||!className)return;
     if(dueAt&&new Date(dueAt).getTime()<=Date.now()){window.alert("Hạn hoàn thành phải ở thời điểm trong tương lai.");return;}
     const pool=all.filter(q=>q.grade===gradeEl.value&&(topicEl.value==="Tất cả chủ đề"||q.topic===topicEl.value));
-    const questions=selectQuestions(pool,Number(countEl.value));
+    const matrixMode=root.querySelector("#assignmentMatrix").value;
+    const questions=matrixMode==="cognitive"?selectQuestionsByMatrix(pool,Number(countEl.value)):selectQuestions(pool,Number(countEl.value));
+    if(matrixMode==="cognitive"&&questions.length<Number(countEl.value)){window.alert("Ma trận nhận thức chưa đủ câu đã phân loại. Hãy phân loại thêm câu hỏi hoặc chọn chế độ ngẫu nhiên.");return;}
     if(!questions.length)return;
     const existing=editing?readAssignments().find(item=>item.id===editing.id):null;
     const unchangedPool=existing&&existing.grade===gradeEl.value&&existing.topic===topicEl.value&&existing.questions.length===Number(countEl.value);
     const chosen=unchangedPool?existing.questions:questions;
-    const assignment={id:existing?.id||makeId(),title,className,grade:gradeEl.value,topic:topicEl.value,duration:Number(root.querySelector("#assignmentDuration").value),dueAt:dueAt||null,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:existing?new Date().toISOString():null,status:"draft",questionIds:chosen.map(q=>q.id),questions:chosen.map(q=>({...q,options:[...q.options]}))};
+    const assignment={id:existing?.id||makeId(),title,className,grade:gradeEl.value,topic:topicEl.value,duration:Number(root.querySelector("#assignmentDuration").value),dueAt:dueAt||null,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:existing?new Date().toISOString():null,status:"draft",questionIds:chosen.map(q=>q.id),matrix:matrixMode==="cognitive"?{type:"cognitive",distribution:LEVELS.map(level=>({level,count:chosen.filter(q=>q.cognitiveLevel===level).length}))}:null,questions:chosen.map(q=>({...q,options:[...q.options]}))};
     const next=existing?readAssignments().map(item=>item.id===existing.id?assignment:item):[assignment,...readAssignments()].slice(0,100);
     if(!writeAssignments(next)){window.alert("Không thể lưu bản nháp. Bộ nhớ trình duyệt có thể đã đầy.");return;}
     renderTeacherAssignments(root,assignment.id);
@@ -144,7 +153,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     const options=[0,1,2,3].map(i=>root.querySelector("#customOption"+i).value.trim());
     if(!question||!topic||options.some(option=>!option))return;
     const saved=readCustomQuestions(),prior=saved.find(q=>q.id===editingQuestion?.id);
-    const record={id:prior?.id||"CUSTOM-"+Date.now().toString(36).toUpperCase(),grade:root.querySelector("#customGrade").value,topic,question,options,correctIndex:Number(root.querySelector("#customCorrect").value),explanation:root.querySelector("#customExplanation").value.trim(),difficulty:null,cognitiveLevel:null,schemaVersion:1};
+    const record={id:prior?.id||"CUSTOM-"+Date.now().toString(36).toUpperCase(),grade:root.querySelector("#customGrade").value,topic,question,options,correctIndex:Number(root.querySelector("#customCorrect").value),explanation:root.querySelector("#customExplanation").value.trim(),difficulty:root.querySelector("#customDifficulty").value,cognitiveLevel:root.querySelector("#customCognitive").value,schemaVersion:1};
     const next=prior?saved.map(q=>q.id===prior.id?record:q):[record,...saved].slice(0,300);
     try{localStorage.setItem(QUESTION_STORAGE_KEY,JSON.stringify(next));}catch{window.alert("Không thể lưu câu hỏi. Bộ nhớ trình duyệt có thể đã đầy.");return;}
     renderTeacherAssignments(root);
