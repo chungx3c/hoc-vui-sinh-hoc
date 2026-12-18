@@ -97,6 +97,20 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.ok(summary.gradeStats["Chưa phân loại"].average >= 80);
 });
 
+
+test("teacher assignments module passes the JavaScript syntax check", () => {
+  const modulePath = fileURLToPath(new URL("../pro/assets/js/teacher-assignments.js", import.meta.url));
+  execFileSync(process.execPath, ["--check", modulePath]);
+});
+
+test("teacher workspace explains local reporting and offers CSV export", async () => {
+  const source = await read("../pro/assets/js/teacher-assignments.js");
+  assert.match(source, /getProgressSummary/);
+  assert.match(source, /exportTeacherReport/);
+  assert.match(source, /không đại diện cho toàn bộ lớp/);
+  assert.match(source, /text\/csv;charset=utf-8/);
+});
+
 test("PRO app module passes the JavaScript syntax check", () => {
   const appPath = fileURLToPath(new URL("../pro/assets/js/app.js", import.meta.url));
   execFileSync(process.execPath, ["--check", appPath]);
