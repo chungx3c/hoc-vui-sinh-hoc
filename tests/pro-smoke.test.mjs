@@ -96,7 +96,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
   ]);
   assert.match(home, /href="pro\//);
   assert.match(app, /event\.key==="Escape"/);
-  assert.match(app, /duplicate/);
+  assert.equal(app.includes('document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener'), false);
   assert.match(css, /@media\(max-width:650px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
