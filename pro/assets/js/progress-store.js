@@ -42,6 +42,7 @@ export function getProgressSummary() {
   return {
     attempts,
     average,
+    items,
     recent: items.slice(0, 4),
     storageKey: STORAGE_KEY
   };
