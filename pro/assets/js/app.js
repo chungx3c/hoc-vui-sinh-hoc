@@ -17,8 +17,8 @@ function exportProgress(format){
   const columns=["id","type","title","grade","score","total","percent","completedAt"];
   let content,mime,filename;
   if(format==="csv"){
-    const safe=value=>{let text=String(value??"");if(/^[=+@\\-\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
-    content="\\uFEFF"+[columns.map(safe).join(","),...items.map(item=>columns.map(key=>safe(item[key])).join(","))].join("\\r\\n");
+    const safe=value=>{let text=String(value??"");if(/^[=+@-]/.test(text)||/^[\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+    content="\uFEFF"+[columns.map(safe).join(","),...items.map(item=>columns.map(key=>safe(item[key])).join(","))].join("\r\n");
     mime="text/csv;charset=utf-8";filename="lich-su-hoc-tap.csv";
   }else{
     content=JSON.stringify({exportedAt:new Date().toISOString(),storage:"local-browser",records:items},null,2);
