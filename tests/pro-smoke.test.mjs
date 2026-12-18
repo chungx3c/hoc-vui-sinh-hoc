@@ -72,6 +72,11 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   for (let i = 0; i < 55; i++) {
     assert.equal(api.recordActivity({ type: "game", title: "Lượt " + i, score: i, total: 10 }), true);
   }
+  assert.equal(api.recordActivity({ score: 8, total: 10, grade: "10", completedAt: new Date().toISOString() }), true);
+  const normalized = api.getProgressSummary();
+  assert.equal(normalized.gradeStats["Lớp 10"].attempts, 1);
+  assert.equal(normalized.dailyStats.length, 7);
+  assert.ok(normalized.dailyStats.some(day => day.attempts === 1));
   const summary = api.getProgressSummary();
   assert.equal(summary.attempts, 50);
   assert.equal(summary.recent.length, 4);
@@ -107,6 +112,9 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
   assert.match(app, /data-export-progress="json"/);
   assert.match(app, /Huy hiệu thành tích/);
   assert.match(app, /Hoạt động theo khối lớp/);
+  assert.match(app, /Tiến bộ trong 7 ngày/);
+  assert.match(app, /trend-chart/);
+  assert.match(css, /\.trend-chart/);
   assert.match(css, /\.achievement-grid/);
   assert.match(css, /\.grade-progress-track/);
   assert.match(app, /URL\.createObjectURL/);
