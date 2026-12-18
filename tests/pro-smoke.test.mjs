@@ -159,6 +159,7 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /bankDifficulty/);
   assert.match(source, /questionQualityStats/);
   assert.match(source, /downloadQuestionTemplate/);
+  assert.match(source, /exportQuestionBankCSV/);
   assert.match(source, /confirmQuestionImport/);
   assert.match(source, /parseQuestionCSV/);
   assert.match(source, /renderQualityStats/);
