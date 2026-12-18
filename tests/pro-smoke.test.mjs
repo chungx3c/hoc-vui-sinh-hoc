@@ -102,8 +102,8 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
   assert.match(app, /data-export-progress="csv"/);
   assert.match(app, /data-export-progress="json"/);
   assert.match(app, /URL\.createObjectURL/);
-  assert.match(app, /application\\/json/);
-  assert.match(app, /text\\/csv/);
+  assert.ok(app.includes('mime="application/json;charset=utf-8"'));
+  assert.ok(app.includes('mime="text/csv;charset=utf-8"'));
   assert.match(css, /@media\(max-width:650px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
