@@ -94,7 +94,7 @@ export function renderTeacherAssignments(root,previewId=null){
   if(reportButton)reportButton.addEventListener("click",()=>{
     const safe=value=>{
       let text=String(value??"");
-      if(/^[=+@\\-\\t\\r]/.test(text))text="'"+text;
+      if(["=","+","@","-","\t","\r"].includes(text[0]))text="'"+text;
       return '"'+text.replace(/"/g,'""')+'"';
     };
     const rows=[["Thời gian","Hoạt động","Khối lớp","Điểm","Tổng số câu","Tỷ lệ","Loại"]];
