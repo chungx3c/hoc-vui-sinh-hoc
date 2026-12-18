@@ -63,7 +63,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
       </div>
       <p id="bankCount" class="exam-muted" aria-live="polite"></p><div id="bankList" class="question-bank-list"></div>
       <section class="question-import-box" aria-labelledby="questionImportTitle">
-        <div><h3 id="questionImportTitle">Nhập ngân hàng câu hỏi hàng loạt</h3><p class="exam-muted">Tải mẫu CSV, điền dữ liệu rồi chọn tệp để kiểm tra. Hệ thống sẽ bỏ qua câu trùng, báo dòng lỗi và chỉ lưu khi giáo viên xác nhận.</p></div>
+        <div><h3 id="questionImportTitle">Nhập ngân hàng câu hỏi hàng loạt</h3><p class="exam-muted">Tải mẫu CSV, điền dữ liệu rồi chọn tệp để kiểm tra. Có thể xuất toàn bộ ngân hàng để sao lưu hoặc chỉnh sửa. File xuất có đáp án và giải thích, chỉ dành cho giáo viên.</p></div>
         <div class="question-import-actions"><button type="button" class="secondary" id="downloadQuestionTemplate">Tải file mẫu CSV</button><button type="button" class="secondary" id="exportQuestionBankCSV">Xuất ngân hàng CSV</button><label class="secondary import-file-label" for="questionCSVFile">Chọn tệp CSV</label><input id="questionCSVFile" type="file" accept=".csv,text/csv"></div>
         <div id="questionImportPreview" class="question-import-preview" aria-live="polite">Chưa chọn tệp.</div>
         <button type="button" class="primary" id="confirmQuestionImport" disabled>Nhập câu hỏi hợp lệ vào ngân hàng</button>
