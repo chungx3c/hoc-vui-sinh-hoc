@@ -89,3 +89,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .menu-toggle{width:42px;height:42px;display:grid;place-items:center;border-radius:10px}
   .menu-toggle:focus-visible{outline:3px solid #9bc9a8;outline-offset:2px}
 }
+
+
+/* Export learning history */
+.activity-export{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.activity-export .pro-button{padding:8px 10px;font-size:9px}
+.activity-export .pro-button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.activity-export{width:100%;justify-content:flex-start}.activity-export .pro-button{flex:1}}
