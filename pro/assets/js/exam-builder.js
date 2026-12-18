@@ -1,4 +1,5 @@
 import { shuffle, formatTime, buildAttemptResult } from "./exam-core.mjs";
+import { recordActivity } from "./progress-store.js";
 
 const STORAGE_KEY = "bioExamAttempts";
 let activeTimer = null;
@@ -142,6 +143,7 @@ function submitAttempt(root,timeout) {
   a.submitted=true;
   stopTimer();
   const result=buildAttemptResult(a,timeout);
+  recordActivity({type:"exam",title:a.title,grade:a.grade,score:result.score,total:result.total,completedAt:result.completedAt});
   const saved=saveHistory(result);
   renderResult(root,a,result,saved);
 }
