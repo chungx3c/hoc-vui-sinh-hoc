@@ -64,7 +64,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
       <p id="bankCount" class="exam-muted" aria-live="polite"></p><div id="bankList" class="question-bank-list"></div>
       <section class="question-import-box" aria-labelledby="questionImportTitle">
         <div><h3 id="questionImportTitle">Nhập ngân hàng câu hỏi hàng loạt</h3><p class="exam-muted">Tải mẫu CSV, điền dữ liệu rồi chọn tệp để kiểm tra. Hệ thống sẽ bỏ qua câu trùng, báo dòng lỗi và chỉ lưu khi giáo viên xác nhận.</p></div>
-        <div class="question-import-actions"><button type="button" class="secondary" id="downloadQuestionTemplate">Tải file mẫu CSV</button><label class="secondary import-file-label" for="questionCSVFile">Chọn tệp CSV</label><input id="questionCSVFile" type="file" accept=".csv,text/csv"></div>
+        <div class="question-import-actions"><button type="button" class="secondary" id="downloadQuestionTemplate">Tải file mẫu CSV</button><button type="button" class="secondary" id="exportQuestionBankCSV">Xuất ngân hàng CSV</button><label class="secondary import-file-label" for="questionCSVFile">Chọn tệp CSV</label><input id="questionCSVFile" type="file" accept=".csv,text/csv"></div>
         <div id="questionImportPreview" class="question-import-preview" aria-live="polite">Chưa chọn tệp.</div>
         <button type="button" class="primary" id="confirmQuestionImport" disabled>Nhập câu hỏi hợp lệ vào ngân hàng</button>
       </section>
@@ -181,6 +181,14 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
   [bankSearch,bankGrade,bankTopic,bankLevel,bankDifficulty].forEach(el=>el.addEventListener(el===bankSearch?"input":"change",renderBank));renderBank();
   let pendingQuestionImport=null;
   const importPreview=root.querySelector("#questionImportPreview"),confirmImport=root.querySelector("#confirmQuestionImport"),csvInput=root.querySelector("#questionCSVFile");
+  root.querySelector("#exportQuestionBankCSV").addEventListener("click",()=>{
+    const fields=["grade","topic","question","optionA","optionB","optionC","optionD","correctAnswer","difficulty","cognitiveLevel","explanation"];
+    const safe=value=>{let text=String(value??"");if(["=","+","@","-","\\t","\\r"].includes(text[0]))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+    const rows=[fields,...all.map(q=>[q.grade,q.topic,q.question,...q.options,String.fromCharCode(65+q.correctIndex),q.difficulty||"",q.cognitiveLevel||"",q.explanation||""])];
+    const csv="\\uFEFF"+rows.map(row=>row.map(safe).join(",")).join("\\r\\n");
+    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");
+    link.href=url;link.download="ngan-hang-cau-hoi-sinh-hoc.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
   root.querySelector("#downloadQuestionTemplate").addEventListener("click",()=>{
     const header=["grade","topic","question","optionA","optionB","optionC","optionD","correctAnswer","difficulty","cognitiveLevel","explanation"];
     const example=["10","Cấu trúc tế bào","Bào quan nào tham gia tổng hợp protein?","Ribosome","Lysosome","Không bào","Lục lạp","A","Trung bình","Thông hiểu","Ribosome là nơi tổng hợp protein."];
