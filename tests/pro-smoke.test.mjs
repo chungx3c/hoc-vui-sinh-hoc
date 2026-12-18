@@ -1,0 +1,102 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import {
+  shuffle,
+  selectQuestions,
+  formatTime,
+  scoreQuestions,
+  buildAttemptResult
+} from "../pro/assets/js/exam-core.mjs";
+
+const read = path => readFile(new URL(path, import.meta.url), "utf8");
+
+test("shuffle preserves all items and does not mutate the source", () => {
+  const source = [1, 2, 3, 4, 5];
+  const copy = [...source];
+  const result = shuffle(source, () => 0);
+  assert.deepEqual([...result].sort(), copy);
+  assert.deepEqual(source, copy);
+});
+
+test("selectQuestions handles invalid counts and caps at pool size", () => {
+  const pool = ["a", "b", "c"];
+  assert.deepEqual(selectQuestions(pool, 0), []);
+  assert.deepEqual(selectQuestions(pool, -1), []);
+  assert.equal(selectQuestions(pool, 2, () => 0).length, 2);
+  assert.equal(selectQuestions(pool, 20, () => 0).length, 3);
+});
+
+test("formatTime returns a non-negative mm:ss value", () => {
+  assert.equal(formatTime(0), "00:00");
+  assert.equal(formatTime(65), "01:05");
+  assert.equal(formatTime(-4), "00:00");
+});
+
+test("scoreQuestions counts correct, answered and unanswered separately", () => {
+  const questions = [
+    { options: ["A", "B"], correctIndex: 1 },
+    { options: ["A", "B"], correctIndex: 0 },
+    { options: ["A", "B", "C"], correctIndex: 2 }
+  ];
+  const result = scoreQuestions(questions, { "q-0": 1, "q-1": 0, "q-2": 9 });
+  assert.deepEqual(result, { correct: 2, answered: 2, total: 3, unanswered: 1 });
+});
+
+test("buildAttemptResult preserves timeout and attempt metadata", () => {
+  const result = buildAttemptResult({
+    title: "Ôn tập tế bào", grade: "Lớp 10", topic: "Tế bào",
+    duration: 15, startedAt: "2026-12-18T02:00:00.000Z",
+    questions: [{ options: ["Sai", "Đúng"], correctIndex: 1 }],
+    answers: { "q-0": 1 }
+  }, true, "2026-12-18T02:15:00.000Z");
+  assert.equal(result.score, 1);
+  assert.equal(result.total, 1);
+  assert.equal(result.timeout, true);
+  assert.equal(result.title, "Ôn tập tế bào");
+});
+
+test("progress store rejects invalid attempts and retains only 50 recent records", async () => {
+  const source = (await read("../pro/assets/js/progress-store.js"))
+    .replace(/export\s+/g, "");
+  const values = new Map();
+  const localStorage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value))
+  };
+  const context = { localStorage };
+  vm.runInNewContext(source + "\nglobalThis.api={recordActivity,getProgressSummary};", context);
+  const api = context.api;
+  assert.equal(api.recordActivity({ score: 1, total: 0 }), false);
+  for (let i = 0; i < 55; i++) {
+    assert.equal(api.recordActivity({ type: "game", title: "Lượt " + i, score: i, total: 10 }), true);
+  }
+  const summary = api.getProgressSummary();
+  assert.equal(summary.attempts, 50);
+  assert.equal(summary.recent.length, 4);
+  assert.equal(summary.recent[0].title, "Lượt 54");
+});
+
+test("PRO page loads catalog before game controller and app module", async () => {
+  const html = await read("../pro/index.html");
+  const catalog = html.indexOf("catalog-data.js");
+  const controller = html.indexOf("special-games.js");
+  const app = html.indexOf("assets/js/app.js");
+  assert.ok(catalog >= 0 && controller > catalog && app > controller);
+  assert.match(html, /id="appContent"/);
+  assert.match(html, /aria-controls="sidebar"/);
+});
+
+test("homepage links to PRO and PRO supports keyboard/mobile navigation", async () => {
+  const [home, app, css] = await Promise.all([
+    read("../index.html"),
+    read("../pro/assets/js/app.js"),
+    read("../pro/assets/css/pro.css")
+  ]);
+  assert.match(home, /href="pro\//);
+  assert.match(app, /event\.key==="Escape"/);
+  assert.match(app, /duplicate/);
+  assert.match(css, /@media\(max-width:650px\)/);
+  assert.match(css, /prefers-reduced-motion:reduce/);
+});
