@@ -116,6 +116,26 @@ test("progress store rejects invalid attempts and retains only 50 recent records
 });
 
 
+
+test("question CSV parser handles quoted commas and escaped quotes", () => {
+  const rows=parseCSV('grade,topic,question,optionA,optionB,optionC,optionD,correctAnswer\\r\\n10,"Tế bào, cơ thể","Câu hỏi có ""trích dẫn""",A,B,C,D,A');
+  assert.equal(rows.length,2);
+  assert.equal(rows[1][1],"Tế bào, cơ thể");
+  assert.equal(rows[1][2],'Câu hỏi có "trích dẫn"');
+});
+
+test("question CSV import validates fields and skips duplicates", () => {
+  const csv='grade,topic,question,optionA,optionB,optionC,optionD,correctAnswer,difficulty,cognitiveLevel,explanation\\n10,Tế bào,Câu mới,A,B,C,D,B,Khó,Vận dụng,Giải thích\\n11,Tế bào,Câu mới,A,B,C,D,A,Dễ,Nhận biết,Trùng';
+  const result=parseQuestionCSV(csv,[]);
+  assert.equal(result.records.length,1);
+  assert.equal(result.duplicates,1);
+  assert.equal(result.records[0].grade,"Lớp 10");
+  assert.equal(result.records[0].correctIndex,1);
+  assert.equal(result.records[0].difficulty,"Khó");
+  const invalid=parseQuestionCSV('grade,topic,question\\n10,Tế bào,Câu');
+  assert.match(invalid.errors[0],/Thiếu cột bắt buộc/);
+});
+
 test("teacher assignments module passes the JavaScript syntax check", () => {
   const modulePath = fileURLToPath(new URL("../pro/assets/js/teacher-assignments.js", import.meta.url));
   execFileSync(process.execPath, ["--check", modulePath]);
@@ -136,7 +156,7 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /bankTopic/);
   assert.match(source, /bankLevel/);
   assert.match(source, /bankDifficulty/);
-  assert.match(source, /questionQualityStats/);
+  assert.match(source, /questionQualityStats/);\n  assert.match(source, /downloadQuestionTemplate/);\n  assert.match(source, /confirmQuestionImport/);\n  assert.match(source, /parseQuestionCSV/);
   assert.match(source, /renderQualityStats/);
   assert.match(source, /renderQualityStats\(\);\s*function renderBank/);
   assert.match(source, /Theo khối lớp/);
