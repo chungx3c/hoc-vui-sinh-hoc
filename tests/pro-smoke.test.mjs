@@ -78,6 +78,10 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.equal(summary.recent[0].title, "Lượt 54");
   assert.equal(summary.items.length, 50);
   assert.equal(summary.items[0].title, "Lượt 54");
+  assert.equal(summary.badges.length, 4);
+  assert.equal(summary.unlockedBadges, 3);
+  assert.equal(summary.gradeStats["Chưa phân loại"].attempts, 50);
+  assert.equal(summary.gradeStats["Chưa phân loại"].average, 100);
 });
 
 test("PRO page loads catalog before game controller and app module", async () => {
@@ -101,6 +105,10 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
   assert.equal(app.includes('document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener'), false);
   assert.match(app, /data-export-progress="csv"/);
   assert.match(app, /data-export-progress="json"/);
+  assert.match(app, /Huy hiệu thành tích/);
+  assert.match(app, /Hoạt động theo khối lớp/);
+  assert.match(css, /\.achievement-grid/);
+  assert.match(css, /\.grade-progress-track/);
   assert.match(app, /URL\.createObjectURL/);
   assert.ok(app.includes('mime="application/json;charset=utf-8"'));
   assert.ok(app.includes('mime="text/csv;charset=utf-8"'));
