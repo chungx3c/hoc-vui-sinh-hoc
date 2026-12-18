@@ -39,11 +39,31 @@ export function getProgressSummary() {
   const average = attempts
     ? Math.round(items.reduce((sum, item) => sum + (Number(item.percent) || 0), 0) / attempts)
     : 0;
+  const badges = [
+    { id: "first", icon: "🌱", title: "Khởi động", detail: "Hoàn thành lượt học đầu tiên", unlocked: attempts >= 1 },
+    { id: "five", icon: "🔥", title: "Nỗ lực", detail: "Hoàn thành 5 lượt học", unlocked: attempts >= 5 },
+    { id: "ten", icon: "🏅", title: "Kiên trì", detail: "Hoàn thành 10 lượt học", unlocked: attempts >= 10 },
+    { id: "high-score", icon: "⭐", title: "Điểm sáng", detail: "Đạt trung bình từ 80% qua ít nhất 3 lượt", unlocked: attempts >= 3 && average >= 80 }
+  ];
+  const gradeStats = items.reduce((stats, item) => {
+    const grade = String(item.grade || "Chưa phân loại");
+    if (!stats[grade]) stats[grade] = { attempts: 0, score: 0 };
+    stats[grade].attempts += 1;
+    stats[grade].score += Number(item.percent) || 0;
+    return stats;
+  }, {});
+  Object.values(gradeStats).forEach(stat => {
+    stat.average = Math.round(stat.score / stat.attempts);
+    delete stat.score;
+  });
   return {
     attempts,
     average,
     items,
     recent: items.slice(0, 4),
+    badges,
+    unlockedBadges: badges.filter(badge => badge.unlocked).length,
+    gradeStats,
     storageKey: STORAGE_KEY
   };
 }
