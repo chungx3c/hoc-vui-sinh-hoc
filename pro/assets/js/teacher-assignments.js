@@ -2,8 +2,10 @@ import { selectQuestions } from "./exam-core.mjs";
 import { getProgressSummary } from "./progress-store.js";
 
 const STORAGE_KEY="bioTeacherAssignments";
+const QUESTION_STORAGE_KEY="bioTeacherCustomQuestions";
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const getRecords=()=>Array.isArray(window.bioQuestionRecords)?window.bioQuestionRecords:[];
+const readCustomQuestions=()=>{try{const data=JSON.parse(localStorage.getItem(QUESTION_STORAGE_KEY)||"[]");return Array.isArray(data)?data:[];}catch{return [];}};
+const getRecords=()=>[...(Array.isArray(window.bioQuestionRecords)?window.bioQuestionRecords:[]),...readCustomQuestions()];
 const readAssignments=()=>{
   try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[];}
   catch{return [];}
@@ -14,13 +16,14 @@ const writeAssignments=items=>{
 };
 const makeId=()=> "DRAFT-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
 
-export function renderTeacherAssignments(root,previewId=null,editId=null){
+export function renderTeacherAssignments(root,previewId=null,editId=null,questionEditId=null){
   const all=getRecords(), assignments=readAssignments();
   const grades=["Lớp 10","Lớp 11","Lớp 12"];
   const progress=getProgressSummary();
   const reportRows=progress.items.map(item=>({date:item.completedAt,title:item.title,grade:item.grade,score:item.score,total:item.total,percent:item.percent,type:item.type}));
   const selected=assignments.find(item=>item.id===previewId);
   const editing=assignments.find(item=>item.id===editId);
+  const editingQuestion=readCustomQuestions().find(item=>item.id===questionEditId);
   const grade=editing?.grade||"Lớp 10";
   const topics=[...new Set(all.filter(q=>q.grade===grade).map(q=>q.topic))].sort((a,b)=>a.localeCompare(b,"vi"));
   root.innerHTML=`
@@ -40,6 +43,29 @@ export function renderTeacherAssignments(root,previewId=null,editId=null){
       </form>
     </section>
 
+
+    <section class="panel teacher-question-bank">
+      <div class="panel-title"><div><p class="eyebrow">KHO CÂU HỎI</p><h2>Quản lý ngân hàng câu hỏi</h2></div><span class="tag">${all.length} câu</span></div>
+      <p class="exam-muted">Tìm kiếm, lọc theo khối/chủ đề và xem đáp án. Câu hỏi tự thêm được lưu trên trình duyệt; câu hỏi gốc chỉ xem, không sửa trực tiếp.</p>
+      <div class="question-bank-toolbar">
+        <label>Tìm kiếm<input id="bankSearch" type="search" placeholder="Từ khóa câu hỏi hoặc chủ đề"></label>
+        <label>Khối lớp<select id="bankGrade"><option value="">Tất cả khối</option>${grades.map(g=>'<option>'+g+'</option>').join("")}</select></label>
+        <label>Chủ đề<select id="bankTopic"><option value="">Tất cả chủ đề</option>${[...new Set(all.map(q=>q.topic))].sort((a,b)=>a.localeCompare(b,"vi")).map(t=>'<option>'+escapeHtml(t)+'</option>').join("")}</select></label>
+      </div>
+      <p id="bankCount" class="exam-muted" aria-live="polite"></p><div id="bankList" class="question-bank-list"></div>
+      <form id="customQuestionForm" class="custom-question-form">
+        <h3>${editingQuestion?"Chỉnh sửa câu hỏi tự thêm":"Thêm câu hỏi mới"}</h3>
+        <div class="custom-question-grid">
+          <label>Khối lớp<select id="customGrade">${grades.map(g=>'<option '+(g===(editingQuestion?.grade||"Lớp 10")?"selected":"")+'>'+g+'</option>').join("")}</select></label>
+          <label>Chủ đề<input id="customTopic" maxlength="80" required value="${escapeHtml(editingQuestion?.topic||"")}" placeholder="Ví dụ: Cấu trúc tế bào"></label>
+          <label class="custom-question-wide">Nội dung câu hỏi<textarea id="customStem" maxlength="500" required>${escapeHtml(editingQuestion?.question||"")}</textarea></label>
+          ${[0,1,2,3].map(i=>'<label>Phương án '+String.fromCharCode(65+i)+'<input id="customOption'+i+'" maxlength="250" required value="'+escapeHtml(editingQuestion?.options?.[i]||"")+'"></label>').join("")}
+          <label>Đáp án<select id="customCorrect">${[0,1,2,3].map(i=>'<option value="'+i+'" '+(i===(editingQuestion?.correctIndex??0)?"selected":"")+'>'+String.fromCharCode(65+i)+'</option>').join("")}</select></label>
+          <label class="custom-question-wide">Giải thích<textarea id="customExplanation" maxlength="500">${escapeHtml(editingQuestion?.explanation||"")}</textarea></label>
+        </div>
+        <div class="assignment-edit-actions">${editingQuestion?'<button class="secondary" type="button" id="cancelQuestionEdit">Hủy sửa</button>':""}<button class="primary" type="submit">${editingQuestion?"Cập nhật câu hỏi":"Thêm vào ngân hàng"}</button></div>
+      </form>
+    </section>
     <section class="panel teacher-report">
       <div class="panel-title"><div><p class="eyebrow">TỔNG HỢP TRÊN THIẾT BỊ</p><h2>Báo cáo hoạt động học tập</h2></div><button class="secondary" type="button" id="exportTeacherReport" ${reportRows.length?"":"disabled"}>Xuất báo cáo CSV</button></div>
       <p class="exam-muted">Dữ liệu lấy từ lịch sử học tập đang lưu trên trình duyệt này, tối đa 50 lượt gần nhất; không đại diện cho toàn bộ lớp và không được đồng bộ từ thiết bị học sinh.</p>
@@ -97,6 +123,34 @@ export function renderTeacherAssignments(root,previewId=null,editId=null){
   });
 
 
+
+  const bankList=root.querySelector("#bankList"),bankSearch=root.querySelector("#bankSearch"),bankGrade=root.querySelector("#bankGrade"),bankTopic=root.querySelector("#bankTopic");
+  function renderBank(){
+    const term=bankSearch.value.trim().toLocaleLowerCase("vi");
+    const filtered=all.filter(q=>(!bankGrade.value||q.grade===bankGrade.value)&&(!bankTopic.value||q.topic===bankTopic.value)&&(!term||(q.question+" "+q.topic+" "+q.grade).toLocaleLowerCase("vi").includes(term)));
+    root.querySelector("#bankCount").textContent="Hiển thị "+Math.min(filtered.length,80)+" / "+filtered.length+" câu phù hợp";
+    bankList.innerHTML=filtered.slice(0,80).map(q=>'<article class="question-bank-item"><div><b>'+escapeHtml(q.question)+'</b><small>'+escapeHtml(q.grade)+' · '+escapeHtml(q.topic)+(q.id.startsWith("CUSTOM-")?' · Câu tự thêm':' · Câu hỏi gốc')+'</small></div><div class="question-bank-actions"><button type="button" class="secondary" data-question-preview="'+escapeHtml(q.id)+'">Xem đáp án</button>'+(q.id.startsWith("CUSTOM-")?'<button type="button" class="secondary" data-question-edit="'+escapeHtml(q.id)+'">Sửa</button>':'')+'</div></article>').join("")||'<p class="exam-muted">Không tìm thấy câu hỏi phù hợp.</p>';
+    bankList.querySelectorAll("[data-question-preview]").forEach(button=>button.addEventListener("click",()=>{
+      const q=all.find(item=>item.id===button.dataset.questionPreview);if(!q)return;
+      let detail=root.querySelector("#questionDetail");if(!detail){detail=document.createElement("article");detail.id="questionDetail";detail.className="question-detail";bankList.prepend(detail);}
+      detail.innerHTML='<b>'+escapeHtml(q.question)+'</b><ol type="A">'+q.options.map(option=>'<li>'+escapeHtml(option)+'</li>').join("")+'</ol><p><strong>Đáp án:</strong> '+String.fromCharCode(65+q.correctIndex)+'. '+escapeHtml(q.options[q.correctIndex])+'</p><p>'+escapeHtml(q.explanation||"Chưa có giải thích.")+'</p>';
+    }));
+    bankList.querySelectorAll("[data-question-edit]").forEach(button=>button.addEventListener("click",()=>renderTeacherAssignments(root,null,null,button.dataset.questionEdit)));
+  }
+  [bankSearch,bankGrade,bankTopic].forEach(el=>el.addEventListener(el===bankSearch?"input":"change",renderBank));renderBank();
+  root.querySelector("#customQuestionForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const question=root.querySelector("#customStem").value.trim(),topic=root.querySelector("#customTopic").value.trim();
+    const options=[0,1,2,3].map(i=>root.querySelector("#customOption"+i).value.trim());
+    if(!question||!topic||options.some(option=>!option))return;
+    const saved=readCustomQuestions(),prior=saved.find(q=>q.id===editingQuestion?.id);
+    const record={id:prior?.id||"CUSTOM-"+Date.now().toString(36).toUpperCase(),grade:root.querySelector("#customGrade").value,topic,question,options,correctIndex:Number(root.querySelector("#customCorrect").value),explanation:root.querySelector("#customExplanation").value.trim(),difficulty:null,cognitiveLevel:null,schemaVersion:1};
+    const next=prior?saved.map(q=>q.id===prior.id?record:q):[record,...saved].slice(0,300);
+    try{localStorage.setItem(QUESTION_STORAGE_KEY,JSON.stringify(next));}catch{window.alert("Không thể lưu câu hỏi. Bộ nhớ trình duyệt có thể đã đầy.");return;}
+    renderTeacherAssignments(root);
+  });
+  const cancelQuestionEdit=root.querySelector("#cancelQuestionEdit");
+  if(cancelQuestionEdit)cancelQuestionEdit.addEventListener("click",()=>renderTeacherAssignments(root));
   const reportButton=root.querySelector("#exportTeacherReport");
   if(reportButton)reportButton.addEventListener("click",()=>{
     const safe=value=>{
