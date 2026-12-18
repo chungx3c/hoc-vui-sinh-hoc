@@ -105,6 +105,7 @@ export function getProgressSummary() {
     badges,
     unlockedBadges: badges.filter(badge => badge.unlocked).length,
     gradeStats,
+    lessonStats,
     dailyStats,
     storageKey: STORAGE_KEY
   };
