@@ -92,6 +92,15 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.equal(api.saveStudentProfile({name:"Học sinh thử",grade:"Lớp 12",goal:"Ôn tập mỗi ngày"}), true);
   assert.equal(api.getStudentProfile().name, "Học sinh thử");
   assert.equal(api.getStudentProfile().grade, "Lớp 12");
+  assert.equal(api.saveStudentProfile({name:"  " + "A".repeat(80) + "  ",grade:"Lớp 99",goal:"G".repeat(130)}), true);
+  assert.equal(api.getStudentProfile().name.length, 60);
+  assert.equal(api.getStudentProfile().grade, "Lớp 10");
+  assert.equal(api.getStudentProfile().goal.length, 100);
+
+  const corruptContext = { localStorage: { getItem: () => "{not-json", setItem: () => {} } };
+  vm.runInNewContext(source + "\nglobalThis.profileApi={getStudentProfile,saveStudentProfile};", corruptContext);
+  assert.deepEqual({ ...corruptContext.profileApi.getStudentProfile() }, { name:"", grade:"Lớp 10", goal:"Học đều mỗi ngày" });
+  assert.equal(corruptContext.profileApi.saveStudentProfile({name:"Test",grade:"Lớp 10"}), true);
   assert.equal(api.recordActivity({ score: 1, total: 0 }), false);
   assert.equal(api.recordActivity({ score: 8, total: 10, grade: "10", completedAt: new Date().toISOString() }), true);
   const normalized = api.getProgressSummary();
