@@ -122,7 +122,8 @@ test("progress store rejects invalid attempts and retains only 50 recent records
 
 test("study plan validates, completes, deletes tasks and tracks weekly target", () => {
  const original=globalThis.localStorage,values=new Map();globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))};
- try{assert.equal(addStudyTask({title:"Ôn tế bào",grade:"Lớp 10",dueDate:"2026-12-20",minutes:30}).ok,true);assert.equal(addStudyTask({title:"",grade:"Lớp 10",dueDate:"2026-12-20",minutes:30}).ok,false);let tasks=readStudyPlan();assert.equal(tasks.length,1);assert.equal(completeStudyTask(tasks[0].id),true);assert.equal(readStudyPlan()[0].completed,true);assert.equal(saveWeeklyTarget(180),true);assert.equal(getStudyPlanSummary().target,180);assert.equal(deleteStudyTask(tasks[0].id),true);assert.equal(readStudyPlan().length,0);}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;}
+ try{assert.equal(addStudyTask({title:"Ôn tế bào",grade:"Lớp 10",dueDate:"2026-12-20",minutes:30}).ok,true);assert.equal(addStudyTask({title:"",grade:"Lớp 10",dueDate:"2026-12-20",minutes:30}).ok,false);
+  assert.equal(addStudyTask({title:"Ngày không hợp lệ",grade:"Lớp 10",dueDate:"2026-02-31",minutes:30}).ok,false);let tasks=readStudyPlan();assert.equal(tasks.length,1);assert.equal(completeStudyTask(tasks[0].id),true);assert.equal(readStudyPlan()[0].completed,true);assert.equal(saveWeeklyTarget(180),true);assert.equal(getStudyPlanSummary().target,180);assert.equal(deleteStudyTask(tasks[0].id),true);assert.equal(readStudyPlan().length,0);}finally{if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;}
 });
 
 test("question bank audit identifies missing metadata, invalid options and duplicates", () => {
