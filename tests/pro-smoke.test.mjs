@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseCSV, parseQuestionCSV } from "../pro/assets/js/question-import.mjs";
+import { auditQuestionBank } from "../pro/assets/js/question-audit.mjs";
 import vm from "node:vm";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -118,6 +119,17 @@ test("progress store rejects invalid attempts and retains only 50 recent records
 
 
 
+test("question bank audit identifies missing metadata, invalid options and duplicates", () => {
+  const base={grade:"Lớp 10",topic:"Tế bào",question:"Vai trò của ribosome?",options:["A","B","C","D"],correctIndex:0,explanation:"Giải thích",difficulty:"Dễ",cognitiveLevel:"Nhận biết"};
+  const result=auditQuestionBank([base,{...base,id:"duplicate",explanation:"",difficulty:null,cognitiveLevel:null,options:["A","A","C","D"],correctIndex:8}]);
+  assert.equal(result.total,2);
+  assert.equal(result.duplicateCount,1);
+  assert.equal(result.missingExplanation.length,1);
+  assert.equal(result.missingCognitiveLevel.length,1);
+  assert.equal(result.missingDifficulty.length,1);
+  assert.equal(result.invalidStructure.length,1);
+});
+
 test("question CSV parser handles quoted commas and escaped quotes", () => {
   const rows=parseCSV('grade,topic,question,optionA,optionB,optionC,optionD,correctAnswer\r\n10,"Tế bào, cơ thể","Câu hỏi có ""trích dẫn""",A,B,C,D,A');
   assert.equal(rows.length,2);
@@ -163,6 +175,8 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /confirmQuestionImport/);
   assert.match(source, /parseQuestionCSV/);
   assert.match(source, /renderQualityStats/);
+  assert.match(source, /auditQuestionBank/);
+  assert.match(source, /Rà soát ngân hàng câu hỏi/);
   assert.match(source, /renderQualityStats\(\);\s*function renderBank/);
   assert.match(source, /Theo khối lớp/);
   assert.match(source, /Theo mức nhận thức/);
