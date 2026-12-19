@@ -2,7 +2,7 @@ import { selectQuestions, selectQuestionsByMatrix } from "./exam-core.mjs";
 import { getProgressSummary } from "./progress-store.js";
 import { parseQuestionCSV } from "./question-import.mjs";
 import { auditQuestionBank } from "./question-audit.mjs";
-import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey } from "./print-assignment.mjs";
+import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "./print-assignment.mjs";
 import { buildExamVersions } from "./exam-versions.mjs";
 
 const STORAGE_KEY="bioTeacherAssignments";
@@ -102,7 +102,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
           <div class="assignment-actions"><button class="secondary" data-preview="${escapeHtml(item.id)}">Xem đề</button><button class="secondary" data-edit="${escapeHtml(item.id)}">Sửa</button><button class="secondary" data-export="${escapeHtml(item.id)}">Lưu JSON</button><button class="danger-button" data-delete="${escapeHtml(item.id)}" aria-label="Xóa bản nháp">×</button></div>
         </article>`).join("")}</div>`:'<p class="exam-muted">Chưa có bản nháp nào. Tạo bản nháp đầu tiên ở biểu mẫu phía trên.</p>'}
     </section>
-    ${selected?`<section class="panel assignment-preview"><div class="panel-title"><div><p class="eyebrow">XEM TRƯỚC CHO GIÁO VIÊN</p><h2>${escapeHtml(selected.title)}</h2></div><div class="assignment-print-actions"><button class="secondary" type="button" id="printStudentPaper">In đề học sinh</button><button class="secondary" type="button" id="printTeacherKey">In đáp án giáo viên</button><button class="secondary" type="button" id="printExamVersions">Tạo và in 4 mã đề A–D</button><button class="secondary" type="button" id="printVersionKeys">In bảng đáp án A–D</button><button class="secondary" id="closeAssignmentPreview">Đóng</button></div></div><p class="exam-muted">${escapeHtml(selected.className)} · ${escapeHtml(selected.grade)} · ${selected.questions.length} câu · ${selected.duration} phút · ${selected.matrix?.type==="cognitive"?"Có áp dụng ma trận nhận thức":"Đề ngẫu nhiên"}</p>${selected.matrix?.distribution?`<p class="exam-muted">Ma trận: ${selected.matrix.distribution.map(row=>escapeHtml(row.level)+" "+row.count+" câu").join(" · ")}</p>`:""}<div class="assignment-question-list">${selected.questions.map((q,i)=>`<article><b>Câu ${i+1}. ${escapeHtml(q.question)}</b><ol type="A">${q.options.map(option=>`<li>${escapeHtml(option)}</li>`).join("")}</ol><p><strong>Đáp án:</strong> ${String.fromCharCode(65+q.correctIndex)}. ${escapeHtml(q.options[q.correctIndex])}</p><small>${escapeHtml(q.explanation||"Chưa có giải thích.")}</small></article>`).join("")}</div><p class="notice"><span>⚠</span><span>File JSON xuất ra có chứa đáp án và giải thích. Chỉ lưu trữ hoặc chuyển cho giáo viên; không gửi nguyên file này cho học sinh.</span></p></section>`:""}
+    ${selected?`<section class="panel assignment-preview"><div class="panel-title"><div><p class="eyebrow">XEM TRƯỚC CHO GIÁO VIÊN</p><h2>${escapeHtml(selected.title)}</h2></div><div class="assignment-print-actions"><button class="secondary" type="button" id="printStudentPaper">In đề học sinh</button><button class="secondary" type="button" id="printTeacherKey">In đáp án giáo viên</button><button class="secondary" type="button" id="printExamVersions">Tạo và in 4 mã đề A–D</button><button class="secondary" type="button" id="printVersionKeys">In bảng đáp án A–D</button><button class="secondary" type="button" id="printAnswerSheets">In phiếu trả lời A–D</button><button class="secondary" id="closeAssignmentPreview">Đóng</button></div></div><p class="exam-muted">${escapeHtml(selected.className)} · ${escapeHtml(selected.grade)} · ${selected.questions.length} câu · ${selected.duration} phút · ${selected.matrix?.type==="cognitive"?"Có áp dụng ma trận nhận thức":"Đề ngẫu nhiên"}</p>${selected.matrix?.distribution?`<p class="exam-muted">Ma trận: ${selected.matrix.distribution.map(row=>escapeHtml(row.level)+" "+row.count+" câu").join(" · ")}</p>`:""}<div class="assignment-question-list">${selected.questions.map((q,i)=>`<article><b>Câu ${i+1}. ${escapeHtml(q.question)}</b><ol type="A">${q.options.map(option=>`<li>${escapeHtml(option)}</li>`).join("")}</ol><p><strong>Đáp án:</strong> ${String.fromCharCode(65+q.correctIndex)}. ${escapeHtml(q.options[q.correctIndex])}</p><small>${escapeHtml(q.explanation||"Chưa có giải thích.")}</small></article>`).join("")}</div><p class="notice"><span>⚠</span><span>File JSON xuất ra có chứa đáp án và giải thích. Chỉ lưu trữ hoặc chuyển cho giáo viên; không gửi nguyên file này cho học sinh.</span></p></section>`:""}
     <footer>© ${new Date().getFullYear()} Học Vui Sinh Học PRO • Công cụ soạn bài bản thử nghiệm</footer>`;
 
   const gradeEl=root.querySelector("#assignmentGrade"),topicEl=root.querySelector("#assignmentTopic"),countEl=root.querySelector("#assignmentCount");
@@ -285,10 +285,11 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     if(studentButton)studentButton.addEventListener("click",()=>openPrintable(buildPrintableAssignmentHtml(selected,false)));
     const teacherButton=root.querySelector("#printTeacherKey");
     if(teacherButton)teacherButton.addEventListener("click",()=>openPrintable(buildPrintableAssignmentHtml(selected,true)));
-    const versionButtons=root.querySelector("#printExamVersions"),keyButtons=root.querySelector("#printVersionKeys");
+    const versionButtons=root.querySelector("#printExamVersions"),keyButtons=root.querySelector("#printVersionKeys"),sheetButton=root.querySelector("#printAnswerSheets");
     const versions=buildExamVersions(selected);
     if(versionButtons)versionButtons.addEventListener("click",()=>openPrintable(buildPrintableVersionsHtml(versions)));
     if(keyButtons)keyButtons.addEventListener("click",()=>openPrintable(buildPrintableVersionAnswerKey(versions)));
+    if(sheetButton)sheetButton.addEventListener("click",()=>openPrintable(buildPrintableAnswerSheetsHtml(versions)));
   }
 
   const close=root.querySelector("#closeAssignmentPreview");
