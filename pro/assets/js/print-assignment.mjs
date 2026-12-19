@@ -21,7 +21,8 @@ export function buildPrintableVersionsHtml(versions){
  if(!Array.isArray(versions)||!versions.length)return "";
  const pages=versions.map(version=>{
   const html=buildPrintableAssignmentHtml(version,false);
-  const body=html.match(/<body>([\\s\\S]*)<\\/body>/i)?.[1]||"";
+  const bodyStart=html.indexOf("<body>"),bodyEnd=html.lastIndexOf("</body>");
+  const body=bodyStart>=0&&bodyEnd>bodyStart?html.slice(bodyStart+6,bodyEnd):"";
   return body.replace('<div class="print-bar"><button onclick="window.print()">In / Lưu PDF</button></div>',"").replace("<h1>",'<h1>'+escapeHtml("MÃ ĐỀ "+version.versionCode)+" · ");
  });
  if(pages.some(page=>!page))return "";
