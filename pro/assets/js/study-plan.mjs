@@ -10,7 +10,8 @@ export function readStudyPlan(){
 }
 export function addStudyTask(input){
  const title=String(input?.title??"").trim().slice(0,100),grade=String(input?.grade??""),dueDate=String(input?.dueDate??""),minutes=Number(input?.minutes);
- if(!title||!GRADES.includes(grade)||!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)||!Number.isInteger(minutes)||minutes<5||minutes>240)return {ok:false,error:"Vui lòng kiểm tra tên nội dung, khối lớp, ngày học và thời lượng (5–240 phút)."};
+ const parsedDate=new Date(dueDate+"T00:00:00");
+ if(!title||!GRADES.includes(grade)||!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)||Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==dueDate||!Number.isInteger(minutes)||minutes<5||minutes>240)return {ok:false,error:"Vui lòng kiểm tra tên nội dung, khối lớp, ngày học và thời lượng (5–240 phút)."};
  const tasks=readStudyPlan();if(tasks.length>=MAX_TASKS)return {ok:false,error:"Kế hoạch đã đạt giới hạn 50 nhiệm vụ. Hãy hoàn thành hoặc xóa nhiệm vụ cũ."};
  const task={id:"PLAN-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),title,grade,dueDate,minutes,completed:false,createdAt:new Date().toISOString(),completedAt:null};
  try{localStorage.setItem(PLAN_KEY,JSON.stringify([task,...tasks]));return {ok:true,task};}catch{return {ok:false,error:"Không thể lưu kế hoạch. Bộ nhớ trình duyệt có thể đã đầy."};}
