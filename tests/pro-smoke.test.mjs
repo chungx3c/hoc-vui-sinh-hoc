@@ -249,7 +249,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 });
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
-import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey } from "../pro/assets/js/print-assignment.mjs";
+import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
 
 test("local backup exports supported stores and restores them without accepting unknown fields", () => {
@@ -313,4 +313,18 @@ test("exam versions are reproducible, reorder questions and options, and remap a
   assert.match(buildPrintableVersionsHtml(versions),/MÃ ĐỀ A/);
   assert.match(buildPrintableVersionAnswerKey(versions),/MÃ ĐỀ D/);
   assert.equal(buildExamVersions({questions:[]}).length,0);
+});
+
+test("printable answer sheets contain blank A-D bubbles for each version without answer keys", () => {
+  const versions=buildExamVersions({id:"SHEET-TEST",title:"Bài kiểm tra",className:"10A1",duration:30,questions:[
+    {id:"1",question:"Câu một",options:["A","B","C","D"],correctIndex:1},
+    {id:"2",question:"Câu hai",options:["E","F","G","H"],correctIndex:3}
+  ]});
+  const html=buildPrintableAnswerSheetsHtml(versions);
+  assert.match(html,/PHIẾU TRẢ LỜI TRẮC NGHIỆM/);
+  assert.match(html,/Mã đề: <strong>A<\\/strong>/);
+  assert.match(html,/aria-label="Chọn A"/);
+  assert.match(html,/aria-label="Chọn D"/);
+  assert.doesNotMatch(html,/Đáp án đúng|correctIndex|Giải thích/);
+  assert.equal(buildPrintableAnswerSheetsHtml([]),"");
 });
