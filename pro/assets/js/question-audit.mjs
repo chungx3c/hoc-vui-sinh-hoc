@@ -1,6 +1,6 @@
 export function auditQuestionBank(records=[]){
   const items=Array.isArray(records)?records:[];
-  const normalize=value=>String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("vi").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+  const normalize=value=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("vi").replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const missingExplanation=[],missingCognitiveLevel=[],missingDifficulty=[],invalidStructure=[];
   const duplicates=new Map();
   items.forEach((q,index)=>{
