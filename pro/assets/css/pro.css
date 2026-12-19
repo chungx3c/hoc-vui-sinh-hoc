@@ -249,3 +249,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Local data backup and restore */
 .local-backup-panel{margin-top:22px}.local-backup-panel .exam-muted{max-width:760px;line-height:1.65}.backup-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.backup-file-label{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1px solid var(--line,#dce5df);border-radius:10px;background:#fff;color:var(--ink,#18352d);font-weight:650;cursor:pointer}.backup-actions input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0)}.backup-actions input[type=file]:focus-visible+.pro-button,.backup-file-label:focus-within{outline:3px solid #8bb8a3;outline-offset:3px}.backup-actions button:disabled{opacity:.45;cursor:not-allowed}.local-backup-panel .study-status{margin-top:12px;color:var(--muted,#60736a);font-size:.9rem}
 @media(max-width:640px){.backup-actions{align-items:stretch;flex-direction:column}.backup-actions>*{width:100%;justify-content:center}.backup-file-label{text-align:center}}
+
+/* Printable exam actions */
+.assignment-print-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.assignment-preview .panel-title{align-items:flex-start}
+@media(max-width:640px){.assignment-print-actions{width:100%}.assignment-print-actions button{flex:1 1 100%}}
