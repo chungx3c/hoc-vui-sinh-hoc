@@ -247,3 +247,32 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
   assert.match(css, /@media\(max-width:650px\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
+
+test("local backup exports supported stores and restores them without accepting unknown fields", () => {
+  const original=globalThis.localStorage, values=new Map();
+  globalThis.localStorage={
+    getItem:key=>values.has(key)?values.get(key):null,
+    setItem:(key,value)=>values.set(key,String(value)),
+    removeItem:key=>values.delete(key)
+  };
+  try {
+    values.set("bioProActivity",JSON.stringify([{id:"a",score:2}]));
+    values.set("bioProStudentProfile",JSON.stringify({name:"Bạn học",grade:"Lớp 10"}));
+    const backup=createLocalBackup();
+    assert.equal(backup.ok,true);
+    assert.equal(backup.keys,2);
+    values.set("bioProActivity","[]");
+    values.set("bioProStudentProfile","{}");
+    const restored=restoreLocalBackup(backup.json);
+    assert.equal(restored.ok,true);
+    assert.deepEqual(JSON.parse(values.get("bioProActivity")),[{id:"a",score:2}]);
+    assert.equal(JSON.parse(values.get("bioProStudentProfile")).name,"Bạn học");
+    assert.equal(restoreLocalBackup("{bad json").ok,false);
+    const invalid={app:"hoc-vui-sinh-hoc-pro",version:1,data:{unknownStore:[]}};
+    assert.equal(restoreLocalBackup(JSON.stringify(invalid)).ok,false);
+  } finally {
+    if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;
+  }
+});
