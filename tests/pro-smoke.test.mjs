@@ -177,7 +177,8 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /renderQualityStats/);
   assert.match(source, /auditQuestionBank/);
   assert.match(source, /Rà soát ngân hàng câu hỏi/);
-  assert.match(source, /renderQualityStats\(\);\s*function renderBank/);
+  assert.match(source, /renderQualityStats\(\);\s*function renderQuestionAudit/);
+  assert.match(source, /renderQuestionAudit\(\);/);
   assert.match(source, /Theo khối lớp/);
   assert.match(source, /Theo mức nhận thức/);
   assert.match(source, /Theo độ khó/);
