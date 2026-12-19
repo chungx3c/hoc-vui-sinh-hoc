@@ -249,6 +249,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 });
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
+import { buildPrintableAssignmentHtml } from "../pro/assets/js/print-assignment.mjs";
 
 test("local backup exports supported stores and restores them without accepting unknown fields", () => {
   const original=globalThis.localStorage, values=new Map();
@@ -275,4 +276,16 @@ test("local backup exports supported stores and restores them without accepting 
   } finally {
     if(original===undefined)delete globalThis.localStorage;else globalThis.localStorage=original;
   }
+});
+
+test("printable student paper hides answer key while teacher version includes it and escapes content", () => {
+  const assignment={title:"Tế bào <script>",className:"10A1",grade:"Lớp 10",duration:20,questions:[{question:"Câu hỏi & nội dung",options:["A","B","C","D"],correctIndex:2,explanation:"Giải thích <an toàn>"}]};
+  const student=buildPrintableAssignmentHtml(assignment,false);
+  const teacher=buildPrintableAssignmentHtml(assignment,true);
+  assert.match(student,/PHIẾU KIỂM TRA DÀNH CHO HỌC SINH/);
+  assert.doesNotMatch(student,/Đáp án: C|Giải thích/);
+  assert.match(teacher,/Đáp án: C/);
+  assert.match(teacher,/Giải thích &lt;an toàn&gt;/);
+  assert.match(student,/Tế bào &lt;script&gt;/);
+  assert.equal(buildPrintableAssignmentHtml({questions:[]}),"");
 });
