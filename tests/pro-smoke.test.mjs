@@ -249,7 +249,8 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 });
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
-import { buildPrintableAssignmentHtml } from "../pro/assets/js/print-assignment.mjs";
+import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey } from "../pro/assets/js/print-assignment.mjs";
+import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
 
 test("local backup exports supported stores and restores them without accepting unknown fields", () => {
   const original=globalThis.localStorage, values=new Map();
@@ -288,4 +289,28 @@ test("printable student paper hides answer key while teacher version includes it
   assert.match(teacher,/Giải thích &lt;an toàn&gt;/);
   assert.match(student,/Tế bào &lt;script&gt;/);
   assert.equal(buildPrintableAssignmentHtml({questions:[]}),"");
+});
+
+test("exam versions are reproducible, reorder questions and options, and remap answer keys", () => {
+  const assignment={id:"DRAFT-TEST",title:"Kiểm tra thử",questions:[
+    {id:"q1",question:"Một?",options:["A","B","C","D"],correctIndex:2},
+    {id:"q2",question:"Hai?",options:["E","F","G","H"],correctIndex:0},
+    {id:"q3",question:"Ba?",options:["I","J","K","L"],correctIndex:3}
+  ]};
+  const versions=buildExamVersions(assignment);
+  assert.equal(versions.length,4);
+  assert.deepEqual(buildExamVersions(assignment),versions);
+  assert.deepEqual(versions.map(v=>v.versionCode),["A","B","C","D"]);
+  for(const version of versions){
+    assert.equal(version.questions.length,3);
+    for(const q of version.questions){
+      const original=assignment.questions.find(item=>item.id===q.id);
+      assert.deepEqual([...q.options].sort(),[...original.options].sort());
+      assert.equal(q.options[q.correctIndex],original.options[original.correctIndex]);
+    }
+  }
+  assert.deepEqual(buildVersionAnswerRows(versions)[0].answers.map(row=>row.number),[1,2,3]);
+  assert.match(buildPrintableVersionsHtml(versions),/MÃ ĐỀ A/);
+  assert.match(buildPrintableVersionAnswerKey(versions),/MÃ ĐỀ D/);
+  assert.equal(buildExamVersions({questions:[]}).length,0);
 });
