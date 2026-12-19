@@ -322,7 +322,7 @@ test("printable answer sheets contain blank A-D bubbles for each version without
   ]});
   const html=buildPrintableAnswerSheetsHtml(versions);
   assert.match(html,/PHIẾU TRẢ LỜI TRẮC NGHIỆM/);
-  assert.match(html,/Mã đề: <strong>A<\\/strong>/);
+  assert.equal(html.includes("Mã đề: <strong>A</strong>"),true);
   assert.match(html,/aria-label="Chọn A"/);
   assert.match(html,/aria-label="Chọn D"/);
   assert.doesNotMatch(html,/Đáp án đúng|correctIndex|Giải thích/);
