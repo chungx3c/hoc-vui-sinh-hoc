@@ -1,6 +1,7 @@
 import { selectQuestions, selectQuestionsByMatrix } from "./exam-core.mjs";
 import { getProgressSummary } from "./progress-store.js";
 import { parseQuestionCSV } from "./question-import.mjs";
+import { auditQuestionBank } from "./question-audit.mjs";
 
 const STORAGE_KEY="bioTeacherAssignments";
 const QUESTION_STORAGE_KEY="bioTeacherCustomQuestions";
@@ -54,6 +55,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
       <div class="panel-title"><div><p class="eyebrow">KHO CÂU HỎI</p><h2>Quản lý ngân hàng câu hỏi</h2></div><span class="tag">${all.length} câu</span></div>
       <p class="exam-muted">Tìm kiếm, lọc theo khối, chủ đề, mức nhận thức và độ khó; xem đáp án và cập nhật phân loại. Câu hỏi tự thêm được lưu trên trình duyệt; câu hỏi gốc chỉ xem, không sửa trực tiếp.</p>
       <section id="questionQualityStats" class="question-quality-stats" aria-live="polite"></section>
+      <section id="questionAudit" class="question-audit" aria-live="polite"></section>
       <div class="question-bank-toolbar">
         <label>Tìm kiếm<input id="bankSearch" type="search" placeholder="Từ khóa câu hỏi hoặc chủ đề"></label>
         <label>Khối lớp<select id="bankGrade"><option value="">Tất cả khối</option>${grades.map(g=>'<option>'+g+'</option>').join("")}</select></label>
@@ -160,6 +162,14 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     root.querySelector("#questionQualityStats").innerHTML='<div class="quality-summary"><article><b>'+all.length+'</b><small>Tổng số câu</small></article><article><b>'+classified+'</b><small>Đã phân mức nhận thức</small></article><article><b>'+(all.length-classified)+'</b><small>Chưa phân mức</small></article><article><b>'+difficultyTagged+'</b><small>Đã xác định độ khó</small></article></div><div class="quality-breakdowns"><article><h3>Theo khối lớp</h3>'+bars(gradeRows,all.length)+'</article><article><h3>Theo mức nhận thức</h3>'+bars(levelRows,all.length)+'</article><article><h3>Theo độ khó</h3>'+bars(difficultyRows,all.length)+'</article><article><h3>Theo chủ đề · '+topics.length+' chủ đề</h3>'+bars(topicRows,all.length)+'</article></div><p class="exam-muted quality-note">Thống kê gồm câu hỏi gốc và câu tự thêm trên trình duyệt này. Phân loại do giáo viên lưu cục bộ; câu chưa được gán mức sẽ hiển thị ở nhóm “Chưa phân loại”.</p>';
   }
   renderQualityStats();
+  function renderQuestionAudit(){
+    const audit=auditQuestionBank(all);
+    const rows=[["Thiếu giải thích",audit.missingExplanation.length],["Chưa phân loại mức nhận thức",audit.missingCognitiveLevel.length],["Chưa phân loại độ khó",audit.missingDifficulty.length],["Cấu trúc chưa hợp lệ",audit.invalidStructure.length],["Câu trùng lặp cần kiểm tra",audit.duplicateCount]];
+    const issues=rows.filter(row=>row[1]>0);
+    const duplicateDetails=audit.duplicateGroups.slice(0,3).map((group,index)=>"<li>Nhóm "+(index+1)+": "+group.map(escapeHtml).join(", ")+"</li>").join("");
+    root.querySelector("#questionAudit").innerHTML="<div class=\"audit-heading\"><div><p class=\"eyebrow\">KIỂM SOÁT CHẤT LƯỢNG</p><h3>Rà soát ngân hàng câu hỏi</h3><p class=\"exam-muted\">Kiểm tra tự động cấu trúc, phân loại, giải thích và nội dung trùng trong ngân hàng hiện tại.</p></div><span class=\"audit-total\">"+issues.length+" nhóm cần chú ý</span></div>"+(issues.length?"<div class=\"audit-grid\">"+issues.map(row=>"<article><b>"+row[1]+"</b><small>"+row[0]+"</small></article>").join("")+"</div>":"<p class=\"audit-clean\">✓ Chưa phát hiện vấn đề trong các tiêu chí kiểm tra.</p>")+(duplicateDetails?"<details><summary>Xem nhóm câu có nội dung trùng</summary><ul>"+duplicateDetails+"</ul></details>":"")+"<p class=\"exam-muted quality-note\">Đây là gợi ý rà soát tự động, không thay thế việc thẩm định kiến thức chuyên môn. Câu hỏi gốc không bị tự động chỉnh sửa.</p>";
+  }
+  renderQuestionAudit();
   function renderBank(){
     const term=bankSearch.value.trim().toLocaleLowerCase("vi");
     const filtered=all.filter(q=>(!bankGrade.value||q.grade===bankGrade.value)&&(!bankTopic.value||q.topic===bankTopic.value)&&(!bankLevel.value||q.cognitiveLevel===bankLevel.value)&&(!bankDifficulty.value||q.difficulty===bankDifficulty.value)&&(!term||(q.question+" "+q.topic+" "+q.grade).toLocaleLowerCase("vi").includes(term)));
