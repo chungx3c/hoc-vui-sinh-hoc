@@ -203,7 +203,14 @@ test("teacher workspace explains local reporting and offers CSV export", async (
   assert.match(source, /Nhận biết 20%/);
 });
 
-test("teacher answer CSV template contains headers only and export guards spreadsheet formulas", async () => {\n  const source=await read("../pro/assets/js/teacher-assignments.js");\n  assert.match(source,/hoten,lop,made,dapan/);\n  assert.doesNotMatch(source,/Nguyen Van A/);\n  assert.match(source,/\^\[=\\+\\-@\\t\\r\]/);\n});\n\ntest("PRO app module passes the JavaScript syntax check", () => {
+test("teacher answer CSV template contains headers only and export guards spreadsheet formulas", async () => {
+  const source=await read("../pro/assets/js/teacher-assignments.js");
+  assert.match(source,/hoten,lop,made,dapan/);
+  assert.doesNotMatch(source,/Nguyen Van A/);
+  assert.match(source,/\^\[=\\+\\-@\\t\\r\]/);
+});
+
+test("PRO app module passes the JavaScript syntax check", () => {
   const appPath = fileURLToPath(new URL("../pro/assets/js/app.js", import.meta.url));
   execFileSync(process.execPath, ["--check", appPath]);
 });
