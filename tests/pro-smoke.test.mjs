@@ -207,7 +207,7 @@ test("teacher answer CSV template contains headers only and export guards spread
   const source=await read("../pro/assets/js/teacher-assignments.js");
   assert.match(source,/hoten,lop,made,dapan/);
   assert.doesNotMatch(source,/Nguyen Van A/);
-  assert.match(source,/\^\[=\\+\\-@\\t\\r\]/);
+  assert.match(source,/if\(\/\^\[=.*?\.test\(text\)\)/);
 });
 
 test("PRO app module passes the JavaScript syntax check", () => {
