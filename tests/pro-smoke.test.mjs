@@ -473,7 +473,7 @@ test("teacher reports filter by grade or class and export spreadsheet-safe CSV",
  assert.equal(filterTeacherReportRows(rows,"Lớp 10").length,2);
  assert.equal(filterTeacherReportRows(rows,"11A1").length,1);
  const csv=buildTeacherReportCSV(rows,"Lớp 10","2026-12-20");
- assert.match(csv,/\\uFEFF/);
+ assert.equal(csv.charCodeAt(0),0xFEFF);
  assert.match(csv,/'=CMD\(\)/);
  assert.doesNotMatch(csv,/Bình/);
 });
