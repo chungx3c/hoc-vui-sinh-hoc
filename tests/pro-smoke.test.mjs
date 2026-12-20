@@ -462,3 +462,36 @@ test("teacher workspace exposes learning trend, alerts and class statistics",asy
  assert.match(source,/Cảnh báo học tập/);
  assert.match(source,/Thống kê theo lớp/);
 });
+
+import { filterTeacherReportRows, buildTeacherReportCSV, buildPrintableTeacherReport } from "../pro/assets/js/teacher-reports.mjs";
+test("teacher reports filter by grade or class and export spreadsheet-safe CSV",()=>{
+ const rows=[
+  {studentName:"An",className:"10A1",grade:"Lớp 10",registered:true,count:2,averageScore:8,averagePercent:80,bestPercent:90,latestAt:"2026-12-01",assignments:["Bài 1"]},
+  {studentName:"Bình",className:"11A1",grade:"Lớp 11",registered:true,count:1,averageScore:4,averagePercent:40,bestPercent:40,latestAt:"2026-12-02",assignments:["Bài 2"]},
+  {studentName:"=CMD()",className:"10A2",grade:"Lớp 10",registered:true,count:0,assignments:[]}
+ ];
+ assert.equal(filterTeacherReportRows(rows,"Lớp 10").length,2);
+ assert.equal(filterTeacherReportRows(rows,"11A1").length,1);
+ const csv=buildTeacherReportCSV(rows,"Lớp 10","2026-12-20");
+ assert.match(csv,/\\uFEFF/);
+ assert.match(csv,/'=CMD\(\)/);
+ assert.doesNotMatch(csv,/Bình/);
+});
+test("printable teacher report contains A4 layout, class stats and scoped student results",()=>{
+ const html=buildPrintableTeacherReport({
+  rows:[{studentName:"An",className:"10A1",grade:"Lớp 10",count:1,averageScore:8,averagePercent:80,bestPercent:80,latestAt:"2026-12-01"}],
+  insights:{classes:[{className:"10A1",students:1,withResults:1,coveragePercent:100,attempts:1,averagePercent:80}],alerts:[]},
+  scope:"Lớp 10",generatedAt:"20/12/2026"
+ });
+ assert.match(html,/@page\\{size:A4/);
+ assert.match(html,/BÁO CÁO KẾT QUẢ HỌC TẬP/);
+ assert.match(html,/An/);
+ assert.match(html,/10A1/);
+});
+test("teacher workspace exposes A4 print and scoped report export",async()=>{
+ const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/buildPrintableTeacherReport/);
+ assert.match(source,/printTeacherReport/);
+ assert.match(source,/exportTeacherReportCSV/);
+ assert.match(source,/teacherReportScope/);
+});
