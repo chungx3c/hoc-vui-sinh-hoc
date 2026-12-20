@@ -169,7 +169,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
   if(exportReport)exportReport.addEventListener("click",()=>{
     const data=getReportData(),csv=buildTeacherReportCSV(data.rows,data.scope);
     const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");
-    link.href=url;link.download="bao-cao-hoc-tap-"+(data.scope==="all"?"toan-bo":data.scope.toLowerCase().replace(/\\s+/g,"-"))+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    link.href=url;link.download="bao-cao-hoc-tap-"+(data.scope==="all"?"toan-bo":data.scope.toLowerCase().replace(/\s+/g,"-"))+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     if(reportStatus)reportStatus.textContent="Đã xuất "+data.rows.filter(row=>data.scope==="all"||row.grade===data.scope||row.className===data.scope).length+" học sinh.";
   });
   const gradeEl=root.querySelector("#assignmentGrade"),topicEl=root.querySelector("#assignmentTopic"),countEl=root.querySelector("#assignmentCount");
