@@ -262,15 +262,18 @@ test("local backup exports supported stores and restores them without accepting 
   try {
     values.set("bioProActivity",JSON.stringify([{id:"a",score:2}]));
     values.set("bioProStudentProfile",JSON.stringify({name:"Bạn học",grade:"Lớp 10"}));
+    values.set("bioTeacherAnswerResults",JSON.stringify([{id:"result-1",studentName:"Học sinh A",score:8}]));
     const backup=createLocalBackup();
     assert.equal(backup.ok,true);
-    assert.equal(backup.keys,2);
+    assert.equal(backup.keys,3);
     values.set("bioProActivity","[]");
     values.set("bioProStudentProfile","{}");
+    values.set("bioTeacherAnswerResults","[]");
     const restored=restoreLocalBackup(backup.json);
     assert.equal(restored.ok,true);
     assert.deepEqual(JSON.parse(values.get("bioProActivity")),[{id:"a",score:2}]);
     assert.equal(JSON.parse(values.get("bioProStudentProfile")).name,"Bạn học");
+    assert.equal(JSON.parse(values.get("bioTeacherAnswerResults"))[0].studentName,"Học sinh A");
     assert.equal(restoreLocalBackup("{bad json").ok,false);
     const invalid={app:"hoc-vui-sinh-hoc-pro",version:1,data:{unknownStore:[]}};
     assert.equal(restoreLocalBackup(JSON.stringify(invalid)).ok,false);
