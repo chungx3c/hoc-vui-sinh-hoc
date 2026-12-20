@@ -256,7 +256,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 });
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
-import { buildTeacherGradebook } from "../pro/assets/js/teacher-gradebook.mjs";
+import { buildTeacherGradebook, buildStudentAcademicProfile } from "../pro/assets/js/teacher-gradebook.mjs";
 import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
@@ -275,6 +275,17 @@ test("teacher gradebook groups results by student and class and calculates avera
   assert.equal(rows[0].averageScore,7);
   assert.equal(rows[0].bestPercent,80);
   assert.deepEqual(rows[0].assignments,["Bài 1","Bài 2"]);
+});
+test("student academic profile summarizes chronological test history and assignment progress",()=>{
+  const profile=buildStudentAcademicProfile([
+    {studentName:"An",className:"10A1",assignmentTitle:"Tế bào",percent:80,score:8,correct:8,total:10,createdAt:"2026-12-02",versionCode:"A"},
+    {studentName:"An",className:"10A1",assignmentTitle:"Tế bào",percent:60,score:6,correct:6,total:10,createdAt:"2026-12-01",versionCode:"B"},
+    {studentName:"Bình",className:"10A1",assignmentTitle:"Di truyền",percent:100,score:10}
+  ],"an","10a1");
+  assert.equal(profile.attempts,2);
+  assert.equal(profile.averagePercent,70);
+  assert.equal(profile.history[0].percent,60);
+  assert.equal(profile.subjects[0].bestPercent,80);
 });
 test("teacher gradebook includes roster students with no results and matches registered learners",()=>{
   const rows=buildTeacherGradebook([{studentName:"lan",className:"10a1",percent:80,score:8,assignmentTitle:"Ôn tập"}],[
