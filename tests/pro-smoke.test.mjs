@@ -349,3 +349,12 @@ test("printable answer sheets use two columns for long exams",()=>{
  const html=buildPrintableAnswerSheetsHtml(versions);
  assert.equal(html.includes("<th>50</th>"),true);
 });
+
+test("teacher grading workspace supports class filters, detailed review and CSV templates",async()=>{
+ const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/answerClassFilter/);
+ assert.match(source,/Xem chi tiết từng câu/);
+ assert.match(source,/data-delete-answer/);
+ assert.match(source,/downloadAnswerTemplate/);
+ assert.match(source,/Câu sai\/bỏ trống/);
+});
