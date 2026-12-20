@@ -30,3 +30,19 @@ export function buildTeacherGradebook(results,roster=[]){
     assignments:[...item.assignments].sort((a,b)=>a.localeCompare(b,"vi"))
   })).sort((a,b)=>a.className.localeCompare(b.className,"vi")||a.studentName.localeCompare(b.studentName,"vi"));
 }
+
+export function buildStudentAcademicProfile(results,studentName,className){
+  const target=keyOf(studentName,className);
+  const attempts=(Array.isArray(results)?results:[]).filter(row=>keyOf(row?.studentName,row?.className)===target)
+    .map(row=>({assignmentTitle:clean(row.assignmentTitle)||"Bài kiểm tra",score:numeric(row.score),percent:Math.max(0,Math.min(100,numeric(row.percent))),correct:numeric(row.correct),total:numeric(row.total),createdAt:clean(row.createdAt),versionCode:clean(row.versionCode)}))
+    .sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+  const byAssignment=new Map();
+  attempts.forEach(row=>{const key=row.assignmentTitle;const item=byAssignment.get(key)||{title:key,count:0,totalPercent:0,bestPercent:0};item.count++;item.totalPercent+=row.percent;item.bestPercent=Math.max(item.bestPercent,row.percent);byAssignment.set(key,item);});
+  return {
+    studentName:clean(studentName),className:clean(className),attempts:attempts.length,
+    averagePercent:attempts.length?Math.round(attempts.reduce((sum,row)=>sum+row.percent,0)/attempts.length):0,
+    latestAt:attempts.at(-1)?.createdAt||"",
+    history:attempts,
+    subjects:[...byAssignment.values()].map(item=>({...item,averagePercent:Math.round(item.totalPercent/item.count)})).sort((a,b)=>a.title.localeCompare(b.title,"vi"))
+  };
+}
