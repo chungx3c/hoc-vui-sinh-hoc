@@ -82,3 +82,20 @@ export function summarizeProgressPeriods(results,days=30,now=new Date()){
     hasComparison:current.count>0&&previous.count>0
   };
 }
+
+
+const csvCell=value=>{let text=String(value??"");if(/^[=+\\-@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+export function buildStudentProgressCSV(profile,generatedAt=new Date().toISOString()){
+  if(!profile||!profile.studentName||!profile.className)return "";
+  const rows=[
+    ["BÁO CÁO TIẾN BỘ HỌC TẬP",""],
+    ["Học sinh",profile.studentName],["Lớp",profile.className],
+    ["Số lượt kiểm tra",profile.attempts],["Điểm trung bình (%)",profile.averagePercent],
+    ["Ngày xuất",generatedAt],[],
+    ["TỔNG HỢP THEO CHỦ ĐỀ"],["Chủ đề","Số lượt","Điểm trung bình (%)","Cao nhất (%)"],
+    ...(profile.topics||[]).map(item=>[item.title,item.count,item.averagePercent,item.bestPercent]),
+    [],["LỊCH SỬ KIỂM TRA"],["Ngày","Bài kiểm tra","Chủ đề","Mã đề","Điểm /10","Tỷ lệ (%)","Đúng","Tổng câu"],
+    ...(profile.history||[]).map(item=>[item.createdAt,item.assignmentTitle,item.topic,item.versionCode,item.score,item.percent,item.correct,item.total])
+  ];
+  return "\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+}
