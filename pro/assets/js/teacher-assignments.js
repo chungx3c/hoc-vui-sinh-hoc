@@ -137,7 +137,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
   });
   const rosterExport=root.querySelector("#exportStudentRoster");
   if(rosterExport)rosterExport.addEventListener("click",()=>{
-    const rows=readStudentRoster(),cell=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+    const rows=readStudentRoster(),cell=value=>{let text=String(value??"");if(/^[=+\\-@\\t\\r]/.test(text))text="\'"+text;return '"' + text.replace(/"/g,'""') + '"' ;};
     const csv="\\uFEFF"+[["hoten","lop","khoi"],...rows.map(row=>[row.name,row.className,row.grade])].map(row=>row.map(cell).join(",")).join("\\r\\n");
     const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="danh-sach-hoc-sinh.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
