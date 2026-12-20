@@ -495,3 +495,15 @@ test("teacher workspace exposes A4 print and scoped report export",async()=>{
  assert.match(source,/exportTeacherReportCSV/);
  assert.match(source,/teacherReportScope/);
 });
+
+test("student academic profile tracks progress by biology topic",()=>{
+ const profile=buildStudentAcademicProfile([
+  {studentName:"An",className:"10A1",assignmentTitle:"Bài 1",topic:"Tế bào",percent:80,createdAt:"2026-12-01"},
+  {studentName:"An",className:"10A1",assignmentTitle:"Bài 2",topic:"Tế bào",percent:60,createdAt:"2026-12-02"},
+  {studentName:"An",className:"10A1",assignmentTitle:"Bài 3",topic:"Di truyền",percent:100,createdAt:"2026-12-03"}
+ ],"An","10A1");
+ assert.equal(profile.topics.length,2);
+ assert.equal(profile.topics.find(row=>row.title==="Tế bào").averagePercent,70);
+ assert.equal(profile.topics.find(row=>row.title==="Di truyền").bestPercent,100);
+ assert.equal(profile.history[0].topic,"Tế bào");
+});
