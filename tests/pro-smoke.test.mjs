@@ -276,6 +276,19 @@ test("teacher gradebook groups results by student and class and calculates avera
   assert.equal(rows[0].bestPercent,80);
   assert.deepEqual(rows[0].assignments,["Bài 1","Bài 2"]);
 });
+test("teacher gradebook includes roster students with no results and matches registered learners",()=>{
+  const rows=buildTeacherGradebook([{studentName:"lan",className:"10a1",percent:80,score:8,assignmentTitle:"Ôn tập"}],[
+    {id:"s1",name:"Lan",className:"10A1",grade:"Lớp 10"},
+    {id:"s2",name:"Minh",className:"10A1",grade:"Lớp 10"}
+  ]);
+  assert.equal(rows.length,2);
+  assert.equal(rows[0].registered,true);
+  assert.equal(rows[0].rosterStudentId,"s1");
+  assert.equal(rows[0].count,1);
+  assert.equal(rows[1].studentName,"Minh");
+  assert.equal(rows[1].count,0);
+  assert.equal(rows[1].averageScore,0);
+});
 
 test("teacher roster validates, imports, deduplicates and deletes local students", () => {
   const values=new Map();
