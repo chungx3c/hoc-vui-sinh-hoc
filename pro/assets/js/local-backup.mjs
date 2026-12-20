@@ -5,7 +5,8 @@ const KEYS = {
   bioProWeeklyTarget: "number",
   bioTeacherAssignments: "array",
   bioTeacherCustomQuestions: "array",
-  bioTeacherQuestionMetadata: "object"
+  bioTeacherQuestionMetadata: "object",
+  bioTeacherAnswerResults: "array"
 };
 const MAX_BYTES = 5 * 1024 * 1024;
 const APP = "hoc-vui-sinh-hoc-pro";
