@@ -84,7 +84,7 @@ export function summarizeProgressPeriods(results,days=30,now=new Date()){
 }
 
 
-const csvCell=value=>{let text=String(value??"");if(/^[=+\\-@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+const csvCell=value=>{let text=String(value??"");if(/^[=+\-@\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
 export function buildStudentProgressCSV(profile,generatedAt=new Date().toISOString()){
   if(!profile||!profile.studentName||!profile.className)return "";
   const rows=[
@@ -97,5 +97,5 @@ export function buildStudentProgressCSV(profile,generatedAt=new Date().toISOStri
     [],["LỊCH SỬ KIỂM TRA"],["Ngày","Bài kiểm tra","Chủ đề","Mã đề","Điểm /10","Tỷ lệ (%)","Đúng","Tổng câu"],
     ...(profile.history||[]).map(item=>[item.createdAt,item.assignmentTitle,item.topic,item.versionCode,item.score,item.percent,item.correct,item.total])
   ];
-  return "\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+  return "\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
 }
