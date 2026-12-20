@@ -256,8 +256,25 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 });
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
+import { buildTeacherGradebook } from "../pro/assets/js/teacher-gradebook.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
+
+test("teacher gradebook groups results by student and class and calculates averages", () => {
+  const rows=buildTeacherGradebook([
+    {studentName:"An",className:"10A1",percent:80,score:8,assignmentTitle:"Bài 1",createdAt:"2026-12-01"},
+    {studentName:"An",className:"10A1",percent:60,score:6,assignmentTitle:"Bài 2",createdAt:"2026-12-02"},
+    {studentName:"Bình",className:"10A2",percent:90,score:9,assignmentTitle:"Bài 1",createdAt:"2026-12-03"},
+    {studentName:"",className:"10A1",percent:100,score:10}
+  ]);
+  assert.equal(rows.length,2);
+  assert.equal(rows[0].studentName,"An");
+  assert.equal(rows[0].count,2);
+  assert.equal(rows[0].averagePercent,70);
+  assert.equal(rows[0].averageScore,7);
+  assert.equal(rows[0].bestPercent,80);
+  assert.deepEqual(rows[0].assignments,["Bài 1","Bài 2"]);
+});
 
 test("local backup exports supported stores and restores them without accepting unknown fields", () => {
   const original=globalThis.localStorage, values=new Map();
