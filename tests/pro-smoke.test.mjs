@@ -483,7 +483,7 @@ test("printable teacher report contains A4 layout, class stats and scoped studen
   insights:{classes:[{className:"10A1",students:1,withResults:1,coveragePercent:100,attempts:1,averagePercent:80}],alerts:[]},
   scope:"Lớp 10",generatedAt:"20/12/2026"
  });
- assert.match(html,/@page\\{size:A4/);
+ assert.match(html,/size:A4 portrait/);
  assert.match(html,/BÁO CÁO KẾT QUẢ HỌC TẬP/);
  assert.match(html,/An/);
  assert.match(html,/10A1/);
