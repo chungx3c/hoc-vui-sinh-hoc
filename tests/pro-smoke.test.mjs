@@ -256,7 +256,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 });
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
-import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods } from "../pro/assets/js/teacher-gradebook.mjs";
+import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods, buildStudentProgressCSV } from "../pro/assets/js/teacher-gradebook.mjs";
 import { buildTeacherInsights } from "../pro/assets/js/teacher-insights.mjs";
 import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
@@ -523,7 +523,7 @@ test("progress period comparison calculates current and previous windows",()=>{
  const summary=summarizeProgressPeriods([
   {percent:80,createdAt:"2026-12-10T00:00:00Z"},
   {percent:60,createdAt:"2026-12-15T00:00:00Z"},
-  {percent:40,createdAt:"2026-11-25T00:00:00Z"}
+  {percent:40,createdAt:"2026-12-05T00:00:00Z"}
  ],10,now);
  assert.equal(summary.current.count,2);
  assert.equal(summary.current.averagePercent,70);
@@ -539,4 +539,26 @@ test("teacher gradebook UI exposes responsive filters and period comparison",asy
  assert.match(source,/gradebookSearch/);
  assert.match(source,/So sánh /);
  assert.match(css,/\.gradebook-filters/);
+});
+
+
+test("individual student progress CSV includes topic summaries and protects spreadsheet formulas",()=>{
+ const profile=buildStudentAcademicProfile([
+  {studentName:"=An",className:"10A1",assignmentTitle:"Bài 1",topic:"Tế bào",percent:80,score:8,correct:8,total:10,createdAt:"2026-12-01",versionCode:"A"},
+  {studentName:"=An",className:"10A1",assignmentTitle:"Bài 2",topic:"Tế bào",percent:60,score:6,correct:6,total:10,createdAt:"2026-12-02",versionCode:"B"}
+ ],"=An","10A1");
+ const csv=buildStudentProgressCSV(profile,"2026-12-20");
+ assert.equal(csv.charCodeAt(0),0xFEFF);
+ assert.match(csv,/'=An/);
+ assert.match(csv,/TỔNG HỢP THEO CHỦ ĐỀ/);
+ assert.match(csv,/LỊCH SỬ KIỂM TRA/);
+ assert.match(csv,/Tế bào/);
+ assert.equal(buildStudentProgressCSV({}),"");
+});
+test("student profile exposes topic progress bars and individual CSV export",async()=>{
+ const [source,style]=await Promise.all([read("../pro/assets/js/teacher-assignments.js"),read("../pro/assets/css/pro.css")]);
+ assert.match(source,/data-export-student/);
+ assert.match(source,/buildStudentProgressCSV/);
+ assert.match(source,/student-topic-progress/);
+ assert.match(style,/\.student-topic-track/);
 });
