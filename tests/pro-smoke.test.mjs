@@ -284,7 +284,7 @@ test("teacher roster validates, imports, deduplicates and deletes local students
   assert.equal(first.ok,true);
   assert.equal(addRosterStudent({name:"lan",className:"10A1",grade:"Lớp 10"},storage).ok,false);
   assert.equal(readStudentRoster(storage).length,1);
-  const parsed=parseRosterCSV("hoten,lop,khoi\\nMinh,10A1,10\\nHoa,11A2,11");
+  const parsed=parseRosterCSV("hoten,lop,khoi\nMinh,10A1,10\nHoa,11A2,11");
   assert.equal(parsed.students.length,2);
   assert.equal(parsed.students[0].grade,"Lớp 10");
   assert.equal(deleteRosterStudent(first.student.id,storage),true);
