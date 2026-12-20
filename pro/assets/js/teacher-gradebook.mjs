@@ -50,3 +50,35 @@ export function buildStudentAcademicProfile(results,studentName,className){
     topics:[...byTopic.values()].map(item=>({...item,averagePercent:Math.round(item.totalPercent/item.count)})).sort((a,b)=>a.title.localeCompare(b.title,"vi"))
   };
 }
+
+export function filterTeacherGradebookRows(rows,{grade="",className="",topic="",query=""}={}){
+  const search=clean(query).normalize("NFKC").toLocaleLowerCase("vi");
+  return (Array.isArray(rows)?rows:[]).filter(row=>{
+    if(grade&&clean(row.grade)!==grade)return false;
+    if(className&&clean(row.className)!==className)return false;
+    if(topic&&!(Array.isArray(row.topics)?row.topics:[]).includes(topic))return false;
+    if(search&&!clean(row.studentName).normalize("NFKC").toLocaleLowerCase("vi").includes(search))return false;
+    return true;
+  });
+}
+
+export function summarizeProgressPeriods(results,days=30,now=new Date()){
+  const span=Math.max(1,Math.min(365,Number(days)||30));
+  const end=now instanceof Date?now.getTime():new Date(now).getTime();
+  const start=end-span*86400000,previousStart=start-span*86400000;
+  const rows=(Array.isArray(results)?results:[]).filter(row=>{
+    const time=Date.parse(row?.createdAt||"");
+    return Number.isFinite(time)&&time>=previousStart&&time<=end;
+  });
+  const summarize=list=>({
+    count:list.length,
+    averagePercent:list.length?Math.round(list.reduce((sum,row)=>sum+Math.max(0,Math.min(100,numeric(row.percent))),0)/list.length):0
+  });
+  const current=summarize(rows.filter(row=>Date.parse(row.createdAt)>=start));
+  const previous=summarize(rows.filter(row=>Date.parse(row.createdAt)<start));
+  return {
+    days:span,current,previous,
+    difference:current.count&&previous.count?current.averagePercent-previous.averagePercent:null,
+    hasComparison:current.count>0&&previous.count>0
+  };
+}
