@@ -257,6 +257,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
 import { buildTeacherGradebook } from "../pro/assets/js/teacher-gradebook.mjs";
+import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
 
@@ -274,6 +275,24 @@ test("teacher gradebook groups results by student and class and calculates avera
   assert.equal(rows[0].averageScore,7);
   assert.equal(rows[0].bestPercent,80);
   assert.deepEqual(rows[0].assignments,["Bài 1","Bài 2"]);
+});
+
+test("teacher roster validates, imports, deduplicates and deletes local students", () => {
+  const values=new Map();
+  const storage={getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value)};
+  const first=addRosterStudent({name:"Lan",className:"10A1",grade:"Lớp 10"},storage);
+  assert.equal(first.ok,true);
+  assert.equal(addRosterStudent({name:"lan",className:"10A1",grade:"Lớp 10"},storage).ok,false);
+  assert.equal(readStudentRoster(storage).length,1);
+  const parsed=parseRosterCSV("hoten,lop,khoi\\nMinh,10A1,10\\nHoa,11A2,11");
+  assert.equal(parsed.students.length,2);
+  assert.equal(parsed.students[0].grade,"Lớp 10");
+  assert.equal(deleteRosterStudent(first.student.id,storage),true);
+  assert.equal(readStudentRoster(storage).length,0);
+});
+test("teacher roster is included in local backup allowlist", async () => {
+  const source=await read("../pro/assets/js/local-backup.mjs");
+  assert.match(source,/bioTeacherStudentRoster: "array"/);
 });
 
 test("local backup exports supported stores and restores them without accepting unknown fields", () => {
