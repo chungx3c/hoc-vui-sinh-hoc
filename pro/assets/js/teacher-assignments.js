@@ -319,7 +319,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     root.querySelector("#exportAnswerResults").addEventListener("click",()=>{
       const rows=readAnswerResults().filter(row=>row.assignmentId===selected.id);
       if(!rows.length){status.textContent="Chưa có kết quả để xuất.";return;}
-      const quote=value=>{let text=String(value??"");if(/^[=+\\-@\\t\\r]/.test(text))text="\'"+text;return '"' + text.replace(/"/g,'""') + '"' ;};
+      const quote=value=>{let text=String(value??"");if(/^[=+\-@\t\r]/.test(text))text="\'"+text;return '"' + text.replace(/"/g,'""') + '"' ;};
       const data=[["Họ tên","Lớp","Mã đề","Số câu đúng","Tổng câu","Điểm /10","Tỷ lệ %","Câu bỏ trống","Dãy đáp án","Câu sai/bỏ trống"],...rows.map(row=>[row.studentName,row.className,row.versionCode,row.correct,row.total,row.score,row.percent,row.unanswered,(row.details||[]).map(item=>item.answer||"-").join(""),(row.details||[]).filter(item=>!item.isCorrect).map(item=>item.number+":"+item.correctAnswer).join("; ")])];
       const csv="\\uFEFF"+data.map(row=>row.map(quote).join(",")).join("\\r\\n");
       const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="ket-qua-"+selected.id+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
