@@ -257,6 +257,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
 import { buildTeacherGradebook, buildStudentAcademicProfile } from "../pro/assets/js/teacher-gradebook.mjs";
+import { buildTeacherInsights } from "../pro/assets/js/teacher-insights.mjs";
 import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
@@ -427,4 +428,37 @@ test("teacher grading workspace supports class filters, detailed review and CSV 
  assert.match(source,/data-delete-answer/);
  assert.match(source,/downloadAnswerTemplate/);
  assert.match(source,/Câu sai\/bỏ trống/);
+});
+
+test("teacher insights build daily trends, class coverage and learning alerts",()=>{
+ const insights=buildTeacherInsights([
+  {studentName:"An",className:"10A1",percent:80,createdAt:"2026-12-01T08:00:00Z"},
+  {studentName:"An",className:"10A1",percent:60,createdAt:"2026-12-02T08:00:00Z"},
+  {studentName:"Bình",className:"10A1",percent:40,createdAt:"2026-12-02T09:00:00Z"},
+  {studentName:"Ngoài danh sách",className:"10A2",percent:90,createdAt:"2026-12-02T10:00:00Z"}
+ ],[
+  {name:"An",className:"10A1",grade:"Lớp 10"},
+  {name:"Bình",className:"10A1",grade:"Lớp 10"},
+  {name:"Chi",className:"10A2",grade:"Lớp 10"}
+ ],7);
+ assert.equal(insights.trend.length,7);
+ assert.equal(insights.trend.at(-1).attempts,3);
+ assert.equal(insights.trend.at(-1).average,63);
+ assert.equal(insights.alerts.some(row=>row.type==="decline"&&row.studentName==="An"),true);
+ assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentName==="Bình"),true);
+ assert.equal(insights.alerts.some(row=>row.type==="missing"&&row.studentName==="Chi"),true);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").students,2);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,2);
+ assert.equal(insights.classes.find(row=>row.className==="10A2").coveragePercent,0);
+});
+test("teacher insights module passes JavaScript syntax check",()=>{
+ const modulePath=fileURLToPath(new URL("../pro/assets/js/teacher-insights.mjs",import.meta.url));
+ execFileSync(process.execPath,["--check",modulePath]);
+});
+test("teacher workspace exposes learning trend, alerts and class statistics",async()=>{
+ const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/buildTeacherInsights/);
+ assert.match(source,/Diễn biến kết quả và cảnh báo/);
+ assert.match(source,/Cảnh báo học tập/);
+ assert.match(source,/Thống kê theo lớp/);
 });
