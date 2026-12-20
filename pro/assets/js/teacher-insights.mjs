@@ -1,6 +1,6 @@
 const clean=value=>String(value??"").trim();
 const clamp=value=>Math.max(0,Math.min(100,Number.isFinite(Number(value))?Number(value):0));
-const dateKey=value=>{const text=clean(value);return /^\\d{4}-\\d{2}-\\d{2}/.test(text)?text.slice(0,10):"";};
+const dateKey=value=>{const text=clean(value);return /^\d{4}-\d{2}-\d{2}/.test(text)?text.slice(0,10):"";};
 const localKey=(name,className)=>clean(className).normalize("NFKC").toLocaleLowerCase("vi")+"|"+clean(name).normalize("NFKC").toLocaleLowerCase("vi");
 
 export function buildTeacherInsights(results,roster=[],days=14){
