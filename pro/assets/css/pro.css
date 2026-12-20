@@ -292,3 +292,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .gradebook-student-row[hidden],.gradebook-detail-row[hidden]{display:none}
 @media(max-width:760px){.gradebook-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.gradebook-filters{grid-template-columns:1fr}}
+
+
+/* Hồ sơ tiến bộ theo chủ đề và xuất báo cáo từng học sinh */
+.student-topic-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;margin:8px 0}
+.student-topic-progress>span{font-weight:600;color:#526b5d}
+.student-topic-progress>small{grid-column:1/-1;color:var(--muted,#74847a)}
+.student-topic-track{height:9px;overflow:hidden;border-radius:99px;background:#e8eee9}
+.student-topic-track i{display:block;height:100%;border-radius:inherit;background:#39835f}
+.student-profile-export{margin-top:12px}
+@media(max-width:600px){.student-topic-progress{grid-template-columns:1fr}.student-topic-progress>small{grid-column:1}}
