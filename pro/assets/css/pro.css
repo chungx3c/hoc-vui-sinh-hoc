@@ -261,3 +261,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .teacher-gradebook{margin-bottom:22px}.gradebook-table-wrap{overflow-x:auto;margin-top:14px}.gradebook-table{width:100%;border-collapse:collapse;font-size:12px;min-width:620px}.gradebook-table th,.gradebook-table td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.gradebook-table th{background:#f5f8f6;color:#62776e;font-size:10px;letter-spacing:.04em}.gradebook-table td small{color:var(--muted)}.gradebook-table tbody tr:hover{background:#f8fbf9}.teacher-gradebook .panel-title{align-items:center;gap:12px}.teacher-gradebook .empty-state{margin-top:14px;padding:20px;border:1px dashed #cbd9d1;border-radius:12px;color:var(--muted);font-size:12px}
 
 .teacher-roster{margin-bottom:22px}.roster-form{display:grid;grid-template-columns:1.2fr 1fr .8fr auto;gap:12px;align-items:end;margin:15px 0}.roster-form label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#526a60}.roster-form input,.roster-form select{width:100%;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:inherit;font-size:12px;background:#fff}.roster-form .roster-import{grid-column:1/-1;display:flex;align-items:center;gap:12px}.roster-form .roster-import input{max-width:360px}.roster-table-wrap{overflow-x:auto;margin:12px 0}.roster-table-wrap .gradebook-table{min-width:480px}.roster-table-wrap button{padding:5px 9px;font-size:11px}.teacher-roster #exportStudentRoster{margin-top:8px}@media(max-width:760px){.roster-form{grid-template-columns:1fr 1fr}.roster-form button{min-height:40px}.roster-form .roster-import{grid-column:1/-1;display:grid}.teacher-roster .panel-title{align-items:flex-start;flex-wrap:wrap}}
+
+/* Hồ sơ học tập chi tiết trong sổ điểm giáo viên */
+.student-profile-detail>td{padding:0!important;background:#f8fbf9}
+.student-profile-detail details{padding:9px 13px}
+.student-profile-detail summary{cursor:pointer;color:#28764f;font-size:11px;font-weight:750}
+.student-profile-content{padding:12px 4px 5px}
+.student-profile-metrics{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;color:#526b5d;font-size:11px}
+.student-profile-metrics b{color:#28764f}
+.student-profile-history{display:grid;gap:7px}
+.student-profile-history article{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 11px;border:1px solid #e4ece6;border-radius:9px;background:#fff}
+.student-profile-history article span{display:grid;gap:4px;min-width:0}
+.student-profile-history article b{font-size:11px;color:#315543}
+.student-profile-history article small,.student-profile-history article strong{font-size:10px;color:#74847a}
+.student-profile-history article strong{white-space:nowrap;color:#28764f}
+.student-profile-subjects{display:grid;gap:6px;margin-top:12px;font-size:10px;color:#617469}
+.student-profile-subjects>b{color:#315543}
+@media(max-width:600px){.student-profile-history article{align-items:flex-start;flex-direction:column}}
