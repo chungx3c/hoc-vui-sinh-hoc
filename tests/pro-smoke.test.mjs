@@ -337,7 +337,9 @@ test("answer grading validates sequences and scores answers",()=>{
  assert.equal(normalizeAnswerSequence("A B",4).ok,false);
 });
 test("answer CSV parser and class summary validate batch results",()=>{
- const parsed=parseAnswerCSV("hoten,lop,made,dapan\\nNguyen Van A,10A1,A,ABCD\\nNguyen Van B,10A2,B,BCDA");
+ const parsed=parseAnswerCSV(`hoten,lop,made,dapan
+Nguyen Van A,10A1,A,ABCD
+Nguyen Van B,10A2,B,BCDA`);
  assert.equal(parsed.records.length,2);assert.equal(parsed.records[0].versionCode,"A");
  const summary=summarizeAnswerResults([{className:"10A1",percent:80},{className:"10A1",percent:40},{className:"10A2",percent:100}]);
  assert.equal(summary.count,3);assert.equal(summary.average,73);assert.equal(summary.passed,2);assert.equal(summary.byClass.length,2);
