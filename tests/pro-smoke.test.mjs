@@ -328,3 +328,22 @@ test("printable answer sheets contain blank A-D bubbles for each version without
   assert.doesNotMatch(html,/Đáp án đúng|correctIndex|Giải thích/);
   assert.equal(buildPrintableAnswerSheetsHtml([]),"");
 });
+
+import { gradeAnswerSequence, normalizeAnswerSequence, parseAnswerCSV, summarizeAnswerResults } from "../pro/assets/js/answer-scoring.mjs";
+test("answer grading validates sequences and scores answers",()=>{
+ const questions=[{correctIndex:0},{correctIndex:2},{correctIndex:1},{correctIndex:3}];
+ const result=gradeAnswerSequence(questions,"A C B -");
+ assert.equal(result.ok,true);assert.equal(result.correct,3);assert.equal(result.unanswered,1);assert.equal(result.score,7.5);
+ assert.equal(normalizeAnswerSequence("A B",4).ok,false);
+});
+test("answer CSV parser and class summary validate batch results",()=>{
+ const parsed=parseAnswerCSV("hoten,lop,made,dapan\\nNguyen Van A,10A1,A,ABCD\\nNguyen Van B,10A2,B,BCDA");
+ assert.equal(parsed.records.length,2);assert.equal(parsed.records[0].versionCode,"A");
+ const summary=summarizeAnswerResults([{className:"10A1",percent:80},{className:"10A1",percent:40},{className:"10A2",percent:100}]);
+ assert.equal(summary.count,3);assert.equal(summary.average,73);assert.equal(summary.passed,2);assert.equal(summary.byClass.length,2);
+});
+test("printable answer sheets use two columns for long exams",()=>{
+ const versions=buildExamVersions({id:"SHEET-50",title:"Bài kiểm tra",questions:Array.from({length:50},(_,i)=>({id:String(i),question:"Câu "+i,options:["A","B","C","D"],correctIndex:0}))});
+ const html=buildPrintableAnswerSheetsHtml(versions);
+ assert.match(html,/answer-columns/);assert.match(html,/<th>50<\\/th>/);
+});
