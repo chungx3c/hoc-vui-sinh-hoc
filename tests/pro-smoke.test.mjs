@@ -256,7 +256,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 });
 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
-import { buildTeacherGradebook, buildStudentAcademicProfile } from "../pro/assets/js/teacher-gradebook.mjs";
+import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods } from "../pro/assets/js/teacher-gradebook.mjs";
 import { buildTeacherInsights } from "../pro/assets/js/teacher-insights.mjs";
 import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
@@ -506,4 +506,37 @@ test("student academic profile tracks progress by biology topic",()=>{
  assert.equal(profile.topics.find(row=>row.title==="Tế bào").averagePercent,70);
  assert.equal(profile.topics.find(row=>row.title==="Di truyền").bestPercent,100);
  assert.equal(profile.history[0].topic,"Tế bào");
+});
+
+test("teacher gradebook filters by grade, class, topic and student name",()=>{
+ const rows=buildTeacherGradebook([
+  {studentName:"An Bình",className:"10A1",grade:"Lớp 10",topic:"Tế bào",percent:80},
+  {studentName:"Bình",className:"11A1",grade:"Lớp 11",topic:"Di truyền",percent:70}
+ ]);
+ assert.equal(filterTeacherGradebookRows(rows,{grade:"Lớp 10"}).length,1);
+ assert.equal(filterTeacherGradebookRows(rows,{className:"11A1"}).length,1);
+ assert.equal(filterTeacherGradebookRows(rows,{topic:"Tế bào"}).length,1);
+ assert.equal(filterTeacherGradebookRows(rows,{query:"an b"}).length,1);
+});
+test("progress period comparison calculates current and previous windows",()=>{
+ const now=new Date("2026-12-20T00:00:00Z");
+ const summary=summarizeProgressPeriods([
+  {percent:80,createdAt:"2026-12-10T00:00:00Z"},
+  {percent:60,createdAt:"2026-12-15T00:00:00Z"},
+  {percent:40,createdAt:"2026-11-25T00:00:00Z"}
+ ],10,now);
+ assert.equal(summary.current.count,2);
+ assert.equal(summary.current.averagePercent,70);
+ assert.equal(summary.previous.count,1);
+ assert.equal(summary.previous.averagePercent,40);
+ assert.equal(summary.difference,30);
+});
+test("teacher gradebook UI exposes responsive filters and period comparison",async()=>{
+ const [source,css]=await Promise.all([read("../pro/assets/js/teacher-assignments.js"),read("../pro/assets/css/pro.css")]);
+ assert.match(source,/gradebookGrade/);
+ assert.match(source,/gradebookClass/);
+ assert.match(source,/gradebookTopic/);
+ assert.match(source,/gradebookSearch/);
+ assert.match(source,/So sánh /);
+ assert.match(css,/\.gradebook-filters/);
 });
