@@ -95,6 +95,17 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.equal(api.saveStudentProfile({name:"Học sinh thử",grade:"Lớp 12",goal:"Ôn tập mỗi ngày"}), true);
   assert.equal(api.getStudentProfile().name, "Học sinh thử");
   assert.equal(api.getStudentProfile().grade, "Lớp 12");
+  const failingStorage = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); } };
+  const failingContext = { localStorage: failingStorage };
+  vm.runInNewContext(source + "\nglobalThis.failureApi={recordActivity,getStudentProfile,saveStudentProfile};", failingContext);
+  assert.equal(failingContext.failureApi.getStudentProfile().name, "");
+  assert.equal(failingContext.failureApi.saveStudentProfile({ name: "Lan", grade: "Lớp 11", goal: "Ôn tập" }), false);
+  assert.equal(failingContext.failureApi.recordActivity({ score: 5, total: 10 }), false);
+  assert.equal(failingContext.failureApi.recordActivity({ score: 5, total: 10 }), false);
+  const malformedProfileStorage = { getItem: () => "{bad json", setItem: () => {} };
+  const malformedContext = { localStorage: malformedProfileStorage };
+  vm.runInNewContext(source + "\nglobalThis.malformedApi={getStudentProfile};", malformedContext);
+  assert.deepEqual({ ...malformedContext.malformedApi.getStudentProfile() }, { name: "", grade: "Lớp 10", goal: "Học đều mỗi ngày" });
   assert.equal(api.recordActivity({ score: 1, total: 0 }), false);
   assert.equal(api.recordActivity({ score: 8, total: 10, grade: "10", completedAt: new Date().toISOString() }), true);
   const normalized = api.getProgressSummary();
