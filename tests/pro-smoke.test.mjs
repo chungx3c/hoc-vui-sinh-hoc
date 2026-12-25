@@ -101,7 +101,6 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.equal(failingContext.failureApi.getStudentProfile().name, "");
   assert.equal(failingContext.failureApi.saveStudentProfile({ name: "Lan", grade: "Lớp 11", goal: "Ôn tập" }), false);
   assert.equal(failingContext.failureApi.recordActivity({ score: 5, total: 10 }), false);
-  assert.equal(failingContext.failureApi.recordActivity({ score: 5, total: 10 }), false);
   const malformedProfileStorage = { getItem: () => "{bad json", setItem: () => {} };
   const malformedContext = { localStorage: malformedProfileStorage };
   vm.runInNewContext(source + "\nglobalThis.malformedApi={getStudentProfile};", malformedContext);
