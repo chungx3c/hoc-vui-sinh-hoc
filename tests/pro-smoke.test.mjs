@@ -258,7 +258,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
 import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods, buildStudentProgressCSV } from "../pro/assets/js/teacher-gradebook.mjs";
 import { buildTeacherInsights } from "../pro/assets/js/teacher-insights.mjs";
-import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "../pro/assets/js/teacher-roster.mjs";
+import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
 
@@ -585,4 +585,22 @@ test("teacher roster CSV skips blank records and accepts alternate header aliase
  const parsed=parseRosterCSV('name,class,grade\n\nMinh,12A1,12\n');
  assert.deepEqual(parsed.students,[{name:"Minh",className:"12A1",grade:"Lớp 12"}]);
  assert.deepEqual(parseRosterCSV('hoten,lop\nLan,10A1').students,[]);
+});
+
+test("teacher roster import preview marks existing and within-file duplicates",()=>{
+ const existing=[{id:"1",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"}];
+ const rows=previewRosterImport([
+  {name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},
+  {name:"Trần Bình",className:"10A1",grade:"Lớp 10"},
+  {name:"Trần Bình",className:"10A1",grade:"Lớp 10"}
+ ],existing);
+ assert.deepEqual(rows.map(row=>row.duplicate),[true,false,true]);
+ assert.deepEqual(rows.map(row=>row.selected),[false,true,false]);
+});
+test("teacher roster screen previews CSV and requires confirmation before writing",async()=>{
+ const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/Xem trước danh sách nhập/);
+ assert.match(source,/confirmRosterImport/);
+ assert.match(source,/previewRosterImport/);
+ assert.match(source,/data-roster-import/);
 });
