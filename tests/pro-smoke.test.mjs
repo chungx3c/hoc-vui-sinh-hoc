@@ -617,6 +617,18 @@ test("teacher roster updates learner details, rejects duplicates and preserves s
  assert.equal(updateRosterStudent(first.student.id,{name:"Trần Bình",className:"10A1",grade:"Lớp 10"},store).ok,false);
  assert.equal(readStudentRoster(store).length,2);
 });
+test("teacher roster update keeps the old record when storage write fails",()=>{
+ const values=new Map();
+ const readable={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))};
+ const added=addRosterStudent({name:"Lê Minh",className:"10A1",grade:"Lớp 10"},readable);
+ assert.equal(added.ok,true);
+ const before=readStudentRoster(readable);
+ const failing={getItem:key=>values.get(key)??null,setItem:()=>{throw new Error("quota");}};
+ const result=updateRosterStudent(added.student.id,{name:"Lê Minh",className:"10A2",grade:"Lớp 10"},failing);
+ assert.equal(result.ok,false);
+ assert.deepEqual(readStudentRoster(readable),before);
+});
+
 test("teacher roster UI provides edit action and carries updated identity into saved results",async()=>{
  const source=await read("../pro/assets/js/teacher-assignments.js");
  assert.match(source,/data-edit-student/);
