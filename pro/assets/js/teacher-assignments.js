@@ -8,7 +8,7 @@ import { gradeAnswerSequence, parseAnswerCSV, summarizeAnswerResults } from "./a
 import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods, buildStudentProgressCSV } from "./teacher-gradebook.mjs";
 import { buildTeacherInsights } from "./teacher-insights.mjs";
 import { buildTeacherReportCSV, buildPrintableTeacherReport } from "./teacher-reports.mjs";
-import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "./teacher-roster.mjs";
+import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport } from "./teacher-roster.mjs";
 
 const STORAGE_KEY="bioTeacherAssignments";
 const QUESTION_STORAGE_KEY="bioTeacherCustomQuestions";
@@ -137,12 +137,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     let parsed;
     try{parsed=parseRosterCSV(await file.text());}catch{rosterStatus.textContent="Không thể đọc tệp CSV.";return;}
     if(parsed.errors.length&&!parsed.students.length){rosterStatus.textContent=parsed.errors.join(" ");return;}
-    const existing=readStudentRoster(),seen=new Set(existing.map(row=>(row.name+"\\u0000"+row.className).toLocaleLowerCase("vi")));
-    const preview=parsed.students.map((student,index)=>{
-      const key=(student.name+"\\u0000"+student.className).toLocaleLowerCase("vi"),duplicate=seen.has(key);
-      if(!duplicate)seen.add(key);
-      return {student,index,duplicate};
-    });
+    const preview=previewRosterImport(parsed.students).map(row=>({...row,student:row.student}));
     const eligible=preview.filter(row=>!row.duplicate);
     rosterStatus.innerHTML='<div class="roster-import-preview"><p><strong>Xem trước danh sách nhập</strong></p><p>'+preview.length+' hợp lệ · '+eligible.length+' có thể nhập · '+(preview.length-eligible.length)+' trùng trong tệp hoặc danh sách hiện tại · '+parsed.errors.length+' bản ghi lỗi.</p><div class="roster-import-preview-list">'+preview.map(row=>'<label><input type="checkbox" data-roster-import="'+row.index+'" '+(row.duplicate?'disabled':'checked')+'><span>'+escapeHtml(row.student.name)+' · '+escapeHtml(row.student.className)+' · '+escapeHtml(row.student.grade)+(row.duplicate?' — Trùng':'')+'</span></label>').join('')+'</div><button type="button" class="primary" id="confirmRosterImport" '+(eligible.length?'':'disabled')+'>Nhập các học sinh đã chọn</button><button type="button" class="secondary" id="cancelRosterImport">Hủy xem trước</button></div>';
     const confirm=root.querySelector("#confirmRosterImport");
