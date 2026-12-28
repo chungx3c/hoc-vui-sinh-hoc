@@ -258,7 +258,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
 import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods, buildStudentProgressCSV } from "../pro/assets/js/teacher-gradebook.mjs";
 import { buildTeacherInsights } from "../pro/assets/js/teacher-insights.mjs";
-import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport } from "../pro/assets/js/teacher-roster.mjs";
+import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport, updateRosterStudent } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
 
@@ -603,4 +603,22 @@ test("teacher roster screen previews CSV and requires confirmation before writin
  assert.match(source,/confirmRosterImport/);
  assert.match(source,/previewRosterImport/);
  assert.match(source,/data-roster-import/);
+});
+
+test("teacher roster updates learner details, rejects duplicates and preserves stable id",()=>{
+ const store=memoryStorage();
+ const first=addRosterStudent({name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},store);
+ addRosterStudent({name:"Trần Bình",className:"10A1",grade:"Lớp 10"},store);
+ const updated=updateRosterStudent(first.student.id,{name:"Nguyễn An",className:"10A2",grade:"Lớp 10"},store);
+ assert.equal(updated.ok,true);
+ assert.equal(updated.student.id,first.student.id);
+ assert.equal(readStudentRoster(store).find(row=>row.id===first.student.id).className,"10A2");
+ assert.equal(updateRosterStudent(first.student.id,{name:"Trần Bình",className:"10A1",grade:"Lớp 10"},store).ok,false);
+ assert.equal(readStudentRoster(store).length,2);
+});
+test("teacher roster UI provides edit action and carries updated identity into saved results",async()=>{
+ const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/data-edit-student/);
+ assert.match(source,/updateRosterStudent/);
+ assert.match(source,/studentName:nextName,className:nextClass,grade:nextGrade/);
 });
