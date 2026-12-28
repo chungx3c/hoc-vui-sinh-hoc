@@ -258,7 +258,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
 import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods, buildStudentProgressCSV } from "../pro/assets/js/teacher-gradebook.mjs";
 import { buildTeacherInsights } from "../pro/assets/js/teacher-insights.mjs";
-import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport, updateRosterStudent } from "../pro/assets/js/teacher-roster.mjs";
+import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport, updateRosterStudent, resolveRosterStudentId } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
 
@@ -633,5 +633,14 @@ test("teacher roster UI provides edit action and carries updated identity into s
  const source=await read("../pro/assets/js/teacher-assignments.js");
  assert.match(source,/data-edit-student/);
  assert.match(source,/updateRosterStudent/);
- assert.match(source,/studentName:nextName,className:nextClass,grade:nextGrade/);
+ assert.match(source,/row\.studentId===student\.id/);
+ assert.match(source,/studentId:resolveStudentId\(/);
+ assert.match(source,/legacyMatches/);
+});
+
+test("teacher roster resolves a stable id only for one exact normalized name and class match",()=>{
+ const roster=[{id:"stu-1",name:"Nguyễn An",className:"10A1"},{id:"stu-2",name:"Trần Bình",className:"10A1"}];
+ assert.equal(resolveRosterStudentId(roster," Nguyễn An ","10A1"),"stu-1");
+ assert.equal(resolveRosterStudentId(roster,"Nguyễn An","10A2"),"");
+ assert.equal(resolveRosterStudentId([...roster,{id:"stu-3",name:"Nguyễn An",className:"10A1"}],"Nguyễn An","10A1"),"");
 });
