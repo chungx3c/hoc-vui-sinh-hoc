@@ -134,10 +134,28 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
   if(rosterFile)rosterFile.addEventListener("change",async()=>{
     const file=rosterFile.files?.[0];if(!file)return;
     if(file.size>1024*1024){rosterStatus.textContent="Tệp CSV vượt quá 1 MB.";rosterFile.value="";return;}
-    const parsed=parseRosterCSV(await file.text()),errors=[...parsed.errors],added=[];
-    for(const student of parsed.students){const result=addRosterStudent(student);if(result.ok)added.push(student);else errors.push(student.name+": "+result.error);}
-    rosterStatus.textContent="Đã thêm "+added.length+" học sinh."+ (errors.length?" Có "+errors.length+" dòng lỗi hoặc trùng lặp.":"");
-    if(added.length)renderTeacherAssignments(root);
+    let parsed;
+    try{parsed=parseRosterCSV(await file.text());}catch{rosterStatus.textContent="Không thể đọc tệp CSV.";return;}
+    if(parsed.errors.length&&!parsed.students.length){rosterStatus.textContent=parsed.errors.join(" ");return;}
+    const existing=readStudentRoster(),seen=new Set(existing.map(row=>(row.name+"\\u0000"+row.className).toLocaleLowerCase("vi")));
+    const preview=parsed.students.map((student,index)=>{
+      const key=(student.name+"\\u0000"+student.className).toLocaleLowerCase("vi"),duplicate=seen.has(key);
+      if(!duplicate)seen.add(key);
+      return {student,index,duplicate};
+    });
+    const eligible=preview.filter(row=>!row.duplicate);
+    rosterStatus.innerHTML='<div class="roster-import-preview"><p><strong>Xem trước danh sách nhập</strong></p><p>'+preview.length+' hợp lệ · '+eligible.length+' có thể nhập · '+(preview.length-eligible.length)+' trùng trong tệp hoặc danh sách hiện tại · '+parsed.errors.length+' bản ghi lỗi.</p><div class="roster-import-preview-list">'+preview.map(row=>'<label><input type="checkbox" data-roster-import="'+row.index+'" '+(row.duplicate?'disabled':'checked')+'><span>'+escapeHtml(row.student.name)+' · '+escapeHtml(row.student.className)+' · '+escapeHtml(row.student.grade)+(row.duplicate?' — Trùng':'')+'</span></label>').join('')+'</div><button type="button" class="primary" id="confirmRosterImport" '+(eligible.length?'':'disabled')+'>Nhập các học sinh đã chọn</button><button type="button" class="secondary" id="cancelRosterImport">Hủy xem trước</button></div>';
+    const confirm=root.querySelector("#confirmRosterImport");
+    confirm?.addEventListener("click",()=>{
+      const selected=[...root.querySelectorAll("[data-roster-import]:checked")].map(input=>preview[Number(input.dataset.rosterImport)]).filter(Boolean);
+      let added=0,failed=0;
+      for(const row of selected){const result=addRosterStudent(row.student);if(result.ok)added++;else failed++;}
+      if(added)renderTeacherAssignments(root);
+      else rosterStatus.textContent="Không có học sinh nào được nhập.";
+      if(added&&failed)rosterStatus.textContent="Đã nhập "+added+" học sinh; "+failed+" bản ghi không thể lưu.";
+    });
+    root.querySelector("#cancelRosterImport")?.addEventListener("click",()=>{rosterStatus.textContent="Đã hủy nhập CSV.";rosterFile.value="";});
+    if(parsed.errors.length)rosterStatus.insertAdjacentHTML("beforeend",'<p class="exam-muted">'+parsed.errors.map(escapeHtml).join('<br>')+'</p>');
   });
   const rosterExport=root.querySelector("#exportStudentRoster");
   if(rosterExport)rosterExport.addEventListener("click",()=>{
