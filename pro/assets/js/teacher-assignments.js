@@ -146,8 +146,8 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
       let added=0,failed=0;
       for(const row of selected){const result=addRosterStudent(row.student);if(result.ok)added++;else failed++;}
       if(added)renderTeacherAssignments(root);
-      else rosterStatus.textContent="Không có học sinh nào được nhập.";
-      if(added&&failed)rosterStatus.textContent="Đã nhập "+added+" học sinh; "+failed+" bản ghi không thể lưu.";
+      const status=root.querySelector("#rosterStatus");
+      if(status)status.textContent="Đã nhập "+added+" học sinh."+(failed?" "+failed+" bản ghi không thể lưu.":"")+(parsed.errors.length?" "+parsed.errors.length+" bản ghi lỗi đã bỏ qua.":"");
     });
     root.querySelector("#cancelRosterImport")?.addEventListener("click",()=>{rosterStatus.textContent="Đã hủy nhập CSV.";rosterFile.value="";});
     if(parsed.errors.length)rosterStatus.insertAdjacentHTML("beforeend",'<p class="exam-muted">'+parsed.errors.map(escapeHtml).join('<br>')+'</p>');
