@@ -73,3 +73,13 @@ export function parseRosterCSV(text){
   });
   return {students,errors};
 }
+
+export function previewRosterImport(students,existing=readStudentRoster()){
+  const seen=new Set(existing.map(row=>(clean(row.name)+"\\u0000"+clean(row.className)).toLocaleLowerCase("vi")));
+  return (Array.isArray(students)?students:[]).map((student,index)=>{
+    const key=(clean(student.name)+"\\u0000"+clean(student.className)).toLocaleLowerCase("vi");
+    const duplicate=seen.has(key);
+    if(!duplicate)seen.add(key);
+    return {index,student,duplicate,selected:!duplicate};
+  });
+}
