@@ -98,3 +98,9 @@ export function previewRosterImport(students,existing=readStudentRoster()){
     return {index,student,duplicate,selected:!duplicate};
   });
 }
+
+export function resolveRosterStudentId(roster,name,className){
+  const normalize=value=>String(value??"").trim().normalize("NFKC").toLocaleLowerCase("vi");
+  const matches=(Array.isArray(roster)?roster:[]).filter(row=>normalize(row?.name)===normalize(name)&&normalize(row?.className)===normalize(className)&&typeof row?.id==="string"&&row.id);
+  return matches.length===1?matches[0].id:"";
+}
