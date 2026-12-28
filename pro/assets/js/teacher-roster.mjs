@@ -20,15 +20,56 @@ export function deleteRosterStudent(id,storage=globalThis.localStorage){
   if(next.length===rows.length)return false;
   try{storage.setItem(ROSTER_STORAGE_KEY,JSON.stringify(next));return true;}catch{return false;}
 }
+
+// RFC-4180-style CSV reader: commas, escaped quotes and line breaks inside
+// quoted cells are kept together instead of being mistaken for new records.
+function parseCsvRecords(source){
+  const records=[];let record=[],cell="",quoted=false,closedQuote=false;
+  const pushCell=()=>{record.push(cell.trim());cell="";closedQuote=false;};
+  const pushRecord=()=>{pushCell();if(record.some(value=>value!==""))records.push(record);record=[];};
+  for(let i=0;i<source.length;i++){
+    const ch=source[i];
+    if(quoted){
+      if(ch==='"'){
+        if(source[i+1]==='"'){cell+='"';i++;}
+        else{quoted=false;closedQuote=true;}
+      }else if(ch==="\r"&&source[i+1]==="\n"){cell+="\n";i++;}
+      else cell+=ch;
+      continue;
+    }
+    if(closedQuote&&ch!==","&&ch!=="\r"&&ch!=="\n"&&!/\s/.test(ch))throw new Error("Có ký tự không hợp lệ sau dấu ngoặc kép.");
+    if(ch==='"'){
+      if(cell.trim()||closedQuote)throw new Error("Dấu ngoặc kép xuất hiện sai vị trí.");
+      quoted=true;
+    }else if(ch===",")pushCell();
+    else if(ch==="\r"||ch==="\n"){
+      if(ch==="\r"&&source[i+1]==="\n")i++;
+      pushRecord();
+    }else if(!closedQuote)cell+=ch;
+  }
+  if(quoted)throw new Error("Dấu ngoặc kép chưa đóng.");
+  if(cell.length||record.length||closedQuote)pushRecord();
+  return records;
+}
 export function parseRosterCSV(text){
-  const lines=String(text??"").replace(/^\uFEFF/,"").split(/\r?\n/).filter(line=>line.trim());
-  if(!lines.length)return {students:[],errors:["Tệp CSV trống."]};
-  const parse=line=>{let cells=[],value="",quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}else if(ch===","&&!quoted){cells.push(value.trim());value="";}else value+=ch;}if(quoted)throw Error("Dấu ngoặc kép chưa đóng.");cells.push(value.trim());return cells;};
-  let header;try{header=parse(lines[0]).map(x=>x.toLowerCase().replace(/\s+/g,""));}catch(e){return {students:[],errors:[e.message]};}
-  const find=aliases=>header.findIndex(x=>aliases.includes(x));
+  const source=String(text??"").replace(/^\uFEFF/,"");
+  if(!source.trim())return {students:[],errors:["Tệp CSV trống."]};
+  let records;
+  try{records=parseCsvRecords(source);}catch(error){return {students:[],errors:[error.message]};}
+  if(!records.length)return {students:[],errors:["Tệp CSV không có dữ liệu."]};
+  const header=records[0].map(value=>value.toLocaleLowerCase("vi").replace(/\s+/g,""));
+  const find=aliases=>header.findIndex(value=>aliases.includes(value));
   const name=find(["hoten","ten","name"]),cls=find(["lop","class","classname"]),grade=find(["khoi","khoilop","grade"]);
   if(name<0||cls<0||grade<0)return {students:[],errors:["CSV cần đủ cột: hoten, lop, khoi."]};
   const students=[],errors=[];
-  lines.slice(1).forEach((line,index)=>{try{const row=parse(line),g=row[grade];const normalized=/^10$/.test(g)?"Lớp 10":/^11$/.test(g)?"Lớp 11":/^12$/.test(g)?"Lớp 12":g;if(!row[name]||!row[cls]||!validGrade(normalized))throw Error("Thiếu họ tên/lớp hoặc khối không hợp lệ (10, 11, 12).");students.push({name:row[name],className:row[cls],grade:normalized});}catch(e){errors.push("Dòng "+(index+2)+": "+e.message);}});
+  records.slice(1).forEach((row,index)=>{
+    try{
+      const rawGrade=clean(row[grade]);
+      const normalized=/^10$/.test(rawGrade)?"Lớp 10":/^11$/.test(rawGrade)?"Lớp 11":/^12$/.test(rawGrade)?"Lớp 12":rawGrade;
+      const studentName=clean(row[name]),className=clean(row[cls]);
+      if(!studentName||studentName.length>80||!className||className.length>40||!validGrade(normalized))throw new Error("Thiếu họ tên/lớp, vượt giới hạn ký tự hoặc khối không hợp lệ (10, 11, 12).");
+      students.push({name:studentName,className,grade:normalized});
+    }catch(error){errors.push("Bản ghi "+(index+2)+": "+error.message);}
+  });
   return {students,errors};
 }
