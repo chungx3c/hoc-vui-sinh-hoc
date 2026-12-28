@@ -606,7 +606,8 @@ test("teacher roster screen previews CSV and requires confirmation before writin
 });
 
 test("teacher roster updates learner details, rejects duplicates and preserves stable id",()=>{
- const store=memoryStorage();
+ const values=new Map();
+ const store={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))};
  const first=addRosterStudent({name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},store);
  addRosterStudent({name:"Trần Bình",className:"10A1",grade:"Lớp 10"},store);
  const updated=updateRosterStudent(first.student.id,{name:"Nguyễn An",className:"10A2",grade:"Lớp 10"},store);
