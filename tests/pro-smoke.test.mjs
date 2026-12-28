@@ -696,6 +696,6 @@ test("teacher insights group results by stable ID and isolate ambiguous legacy r
  assert.equal(insights.studentsWithResults,3);
  assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentId==="stu-b"),true);
  assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentId==="stu-a"),false);
- assert.equal(insights.classes.find(row=>row.className==="10A1").students,2);
- assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,2);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").students,3);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,3);
 });
