@@ -562,3 +562,27 @@ test("student profile exposes topic progress bars and individual CSV export",asy
  assert.match(source,/student-topic-progress/);
  assert.match(style,/\.student-topic-track/);
 });
+
+
+test("teacher roster CSV supports quoted commas, escaped quotes and multiline names",()=>{
+ const parsed=parseRosterCSV('\uFEFFhoten,lop,khoi\r\n"Doe, An","10A1",10\r\n"Lan ""Bé""\nNguyễn",11A2,11');
+ assert.equal(parsed.errors.length,0);
+ assert.equal(parsed.students.length,2);
+ assert.equal(parsed.students[0].name,"Doe, An");
+ assert.equal(parsed.students[0].className,"10A1");
+ assert.equal(parsed.students[1].name,'Lan "Bé"\nNguyễn');
+ assert.equal(parsed.students[1].grade,"Lớp 11");
+});
+test("teacher roster CSV rejects malformed quoting and validates field limits",()=>{
+ const malformed=parseRosterCSV('hoten,lop,khoi\n"Lan,10A1,10');
+ assert.equal(malformed.students.length,0);
+ assert.match(malformed.errors[0],/chưa đóng/);
+ const invalid=parseRosterCSV('hoten,lop,khoi\n'+("A".repeat(81))+",10A1,10\nMinh,11A1,13");
+ assert.equal(invalid.students.length,0);
+ assert.equal(invalid.errors.length,2);
+});
+test("teacher roster CSV skips blank records and accepts alternate header aliases",()=>{
+ const parsed=parseRosterCSV('name,class,grade\n\nMinh,12A1,12\n');
+ assert.deepEqual(parsed.students,[{name:"Minh",className:"12A1",grade:"Lớp 12"}]);
+ assert.deepEqual(parseRosterCSV('hoten,lop\nLan,10A1').students,[]);
+});
