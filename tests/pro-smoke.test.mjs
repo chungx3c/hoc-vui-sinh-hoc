@@ -699,3 +699,27 @@ test("teacher insights group results by stable ID and isolate ambiguous legacy r
  assert.equal(insights.classes.find(row=>row.className==="10A1").students,3);
  assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,3);
 });
+
+test("teacher report exports stable student IDs and scopes duplicate-name alerts by ID",()=>{
+ const rows=[
+  {rosterStudentId:"stu-a",studentName:"Nguyễn An",className:"10A1",grade:"Lớp 10",registered:true,count:1,averageScore:8,averagePercent:80,bestPercent:80,assignments:[]},
+  {rosterStudentId:"stu-b",studentName:"Nguyễn An",className:"10A1",grade:"Lớp 10",registered:true,count:1,averageScore:4,averagePercent:40,bestPercent:40,assignments:[]}
+ ];
+ const insights={classes:[{className:"10A1",students:2,withResults:2,coveragePercent:100,attempts:2,averagePercent:60}],alerts:[
+  {studentId:"stu-a",studentName:"Nguyễn An",className:"10A1",message:"Cảnh báo A"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",message:"Cảnh báo B"}
+ ]};
+ const csv=buildTeacherReportCSV(rows,"Lớp 10","2026-12-28");
+ assert.match(csv,/"Mã học sinh"/);
+ assert.match(csv,/"stu-a"/);
+ assert.match(csv,/"stu-b"/);
+ const html=buildPrintableTeacherReport({rows,insights,scope:"10A1",generatedAt:"28/12/2026"});
+ assert.match(html,/Mã học sinh/);
+ assert.match(html,/stu-a/);
+ assert.match(html,/stu-b/);
+ assert.match(html,/Cảnh báo A/);
+ assert.match(html,/Cảnh báo B/);
+ const scoped=buildPrintableTeacherReport({rows:[rows[0]],insights,scope:"10A1",generatedAt:"28/12/2026"});
+ assert.match(scoped,/Cảnh báo A/);
+ assert.doesNotMatch(scoped,/Cảnh báo B/);
+});
