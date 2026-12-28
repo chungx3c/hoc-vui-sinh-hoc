@@ -8,13 +8,14 @@ import { gradeAnswerSequence, parseAnswerCSV, summarizeAnswerResults } from "./a
 import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods, buildStudentProgressCSV } from "./teacher-gradebook.mjs";
 import { buildTeacherInsights } from "./teacher-insights.mjs";
 import { buildTeacherReportCSV, buildPrintableTeacherReport } from "./teacher-reports.mjs";
-import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport, updateRosterStudent } from "./teacher-roster.mjs";
+import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport, updateRosterStudent, resolveRosterStudentId } from "./teacher-roster.mjs";
 
 const STORAGE_KEY="bioTeacherAssignments";
 const QUESTION_STORAGE_KEY="bioTeacherCustomQuestions";
 const META_STORAGE_KEY="bioTeacherQuestionMetadata";
 const ANSWER_RESULTS_KEY="bioTeacherAnswerResults";
 const readAnswerResults=()=>{try{const data=JSON.parse(localStorage.getItem(ANSWER_RESULTS_KEY)||"[]");return Array.isArray(data)?data:[];}catch{return [];}};
+const resolveStudentId=(name,className)=>resolveRosterStudentId(readStudentRoster(),name,className);
 const writeAnswerResults=items=>{try{localStorage.setItem(ANSWER_RESULTS_KEY,JSON.stringify(items.slice(-500)));return true;}catch{return false;}};
 const LEVELS=["Nhận biết","Thông hiểu","Vận dụng","Vận dụng cao"];
 const DIFFICULTIES=["Dễ","Trung bình","Khó"];
@@ -133,11 +134,13 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     const grade=prompt("Khối lớp (Lớp 10, Lớp 11 hoặc Lớp 12):",student.grade);if(grade===null)return;
     const nextName=name.trim(),nextClass=className.trim(),nextGrade=grade.trim();
     const results=readAnswerResults();
-    const migrated=results.map(row=>row.studentName===student.name&&row.className===student.className
+    const legacyMatches=results.some(row=>!row.studentId&&row.studentName===student.name&&row.className===student.className);
+    const migrated=results.map(row=>row.studentId===student.id
       ?{...row,studentName:nextName,className:nextClass,grade:nextGrade}:row);
     if(!writeAnswerResults(migrated)){if(rosterStatus)rosterStatus.textContent="Không thể cập nhật liên kết kết quả; danh sách học sinh chưa thay đổi.";return;}
     const result=updateRosterStudent(student.id,{name:nextName,className:nextClass,grade:nextGrade});
     if(!result.ok){writeAnswerResults(results);if(rosterStatus)rosterStatus.textContent=result.error;return;}
+    if(legacyMatches)window.alert("Một số kết quả cũ chưa có mã học sinh nên được giữ nguyên để tránh gán nhầm. Kết quả phát sinh mới sẽ được liên kết bằng mã học sinh.");
     renderTeacherAssignments(root);
   }));
   root.querySelectorAll("[data-delete-student]").forEach(button=>button.addEventListener("click",()=>{
@@ -421,8 +424,8 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     };
     filter.addEventListener("change",renderResults);
     renderResults();
-    form.addEventListener("submit",event=>{event.preventDefault();const code=root.querySelector("#gradingVersion").value,version=versions.find(item=>item.versionCode===code),result=gradeAnswerSequence(version.questions,root.querySelector("#gradingAnswers").value);if(!result.ok){status.textContent=result.error;return;}const record={id:"RESULT-"+Date.now().toString(36),assignmentId:selected.id,assignmentTitle:selected.title,studentName:root.querySelector("#gradingStudentName").value.trim(),className:root.querySelector("#gradingClassName").value.trim(),grade:selected.grade||"",topic:selected.topic||"",versionCode:code,...result,createdAt:new Date().toISOString()};if(!record.studentName||!record.className){status.textContent="Vui lòng nhập họ tên và lớp.";return;}if(!writeAnswerResults([...readAnswerResults(),record])){status.textContent="Không thể lưu kết quả; bộ nhớ trình duyệt có thể đã đầy.";return;}status.textContent="Đã chấm "+record.correct+"/"+record.total+" câu đúng · "+record.score+"/10.";root.querySelector("#gradingAnswers").value="";renderResults();});
-    root.querySelector("#answerCSVFile").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>2*1024*1024){status.textContent="Tệp CSV vượt quá 2 MB.";return;}const parsed=parseAnswerCSV(await file.text());if(parsed.errors.length){status.textContent=parsed.errors.join(" ");return;}const existing=readAnswerResults(),added=[],errors=[];parsed.records.forEach((row,index)=>{const version=versions.find(item=>item.versionCode===row.versionCode);if(!version){errors.push("Dòng "+(index+2)+": mã đề không hợp lệ.");return;}const result=gradeAnswerSequence(version.questions,row.answers);if(!result.ok){errors.push("Dòng "+(index+2)+": "+result.error);return;}added.push({id:"RESULT-"+Date.now().toString(36)+"-"+index,assignmentId:selected.id,assignmentTitle:selected.title,studentName:row.studentName,className:row.className,grade:selected.grade||"",topic:selected.topic||"",versionCode:row.versionCode,...result,createdAt:new Date().toISOString()});});if(added.length&&!writeAnswerResults([...existing,...added])){status.textContent="Không thể lưu dữ liệu CSV.";return;}status.textContent="Đã chấm "+added.length+" bài."+(errors.length?" Lỗi: "+errors.slice(0,5).join(" "):"");renderResults();});
+    form.addEventListener("submit",event=>{event.preventDefault();const code=root.querySelector("#gradingVersion").value,version=versions.find(item=>item.versionCode===code),result=gradeAnswerSequence(version.questions,root.querySelector("#gradingAnswers").value);if(!result.ok){status.textContent=result.error;return;}const record={id:"RESULT-"+Date.now().toString(36),assignmentId:selected.id,assignmentTitle:selected.title,studentName:root.querySelector("#gradingStudentName").value.trim(),className:root.querySelector("#gradingClassName").value.trim(),studentId:resolveStudentId(root.querySelector("#gradingStudentName").value.trim(),root.querySelector("#gradingClassName").value.trim()),grade:selected.grade||"",topic:selected.topic||"",versionCode:code,...result,createdAt:new Date().toISOString()};if(!record.studentName||!record.className){status.textContent="Vui lòng nhập họ tên và lớp.";return;}if(!writeAnswerResults([...readAnswerResults(),record])){status.textContent="Không thể lưu kết quả; bộ nhớ trình duyệt có thể đã đầy.";return;}status.textContent="Đã chấm "+record.correct+"/"+record.total+" câu đúng · "+record.score+"/10.";root.querySelector("#gradingAnswers").value="";renderResults();});
+    root.querySelector("#answerCSVFile").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>2*1024*1024){status.textContent="Tệp CSV vượt quá 2 MB.";return;}const parsed=parseAnswerCSV(await file.text());if(parsed.errors.length){status.textContent=parsed.errors.join(" ");return;}const existing=readAnswerResults(),added=[],errors=[];parsed.records.forEach((row,index)=>{const version=versions.find(item=>item.versionCode===row.versionCode);if(!version){errors.push("Dòng "+(index+2)+": mã đề không hợp lệ.");return;}const result=gradeAnswerSequence(version.questions,row.answers);if(!result.ok){errors.push("Dòng "+(index+2)+": "+result.error);return;}added.push({id:"RESULT-"+Date.now().toString(36)+"-"+index,assignmentId:selected.id,assignmentTitle:selected.title,studentName:row.studentName,className:row.className,studentId:resolveStudentId(row.studentName,row.className),grade:selected.grade||"",topic:selected.topic||"",versionCode:row.versionCode,...result,createdAt:new Date().toISOString()});});if(added.length&&!writeAnswerResults([...existing,...added])){status.textContent="Không thể lưu dữ liệu CSV.";return;}status.textContent="Đã chấm "+added.length+" bài."+(errors.length?" Lỗi: "+errors.slice(0,5).join(" "):"");renderResults();});
     root.querySelector("#downloadAnswerTemplate").addEventListener("click",()=>{
       const csv="\\uFEFFhoten,lop,made,dapan\\r\\n";
       const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="mau-nhap-dap-an.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
