@@ -21,6 +21,21 @@ export function deleteRosterStudent(id,storage=globalThis.localStorage){
   try{storage.setItem(ROSTER_STORAGE_KEY,JSON.stringify(next));return true;}catch{return false;}
 }
 
+export function updateRosterStudent(id,input,storage=globalThis.localStorage){
+  const name=clean(input?.name),className=clean(input?.className),grade=clean(input?.grade);
+  if(!name||name.length>80)return {ok:false,error:"Họ tên phải có từ 1 đến 80 ký tự."};
+  if(!className||className.length>40)return {ok:false,error:"Tên lớp phải có từ 1 đến 40 ký tự."};
+  if(!validGrade(grade))return {ok:false,error:"Khối lớp không hợp lệ."};
+  const rows=readStudentRoster(storage),index=rows.findIndex(row=>row.id===id);
+  if(index<0)return {ok:false,error:"Không tìm thấy học sinh cần sửa."};
+  if(rows.some(row=>row.id!==id&&row.name.toLocaleLowerCase("vi")===name.toLocaleLowerCase("vi")&&row.className.toLocaleLowerCase("vi")===className.toLocaleLowerCase("vi")))return {ok:false,error:"Đã có học sinh trùng họ tên trong lớp này."};
+  const previous=rows[index],updated={...previous,name,className,grade,updatedAt:new Date().toISOString()};
+  const next=rows.slice();next[index]=updated;
+  try{storage.setItem(ROSTER_STORAGE_KEY,JSON.stringify(next));return {ok:true,student:updated,previous};}
+  catch{return {ok:false,error:"Không thể lưu thay đổi. Dữ liệu cũ vẫn được giữ nguyên."};}
+}
+
+
 // RFC-4180-style CSV reader: commas, escaped quotes and line breaks inside
 // quoted cells are kept together instead of being mistaken for new records.
 function parseCsvRecords(source){
