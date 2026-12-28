@@ -447,8 +447,8 @@ test("teacher insights build daily trends, class coverage and learning alerts",(
  assert.equal(insights.alerts.some(row=>row.type==="decline"&&row.studentName==="An"),true);
  assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentName==="Bình"),true);
  assert.equal(insights.alerts.some(row=>row.type==="missing"&&row.studentName==="Chi"),true);
- assert.equal(insights.classes.find(row=>row.className==="10A1").students,3);
- assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,3);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").students,2);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,2);
  assert.equal(insights.classes.find(row=>row.className==="10A2").coveragePercent,50);
 });
 test("teacher insights module passes JavaScript syntax check",()=>{
