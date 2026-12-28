@@ -644,3 +644,58 @@ test("teacher roster resolves a stable id only for one exact normalized name and
  assert.equal(resolveRosterStudentId(roster,"Nguyễn An","10A2"),"");
  assert.equal(resolveRosterStudentId([...roster,{id:"stu-3",name:"Nguyễn An",className:"10A1"}],"Nguyễn An","10A1"),"");
 });
+
+test("gradebook separates stable student IDs and does not attach ambiguous legacy results",()=>{
+ const roster=[
+  {id:"stu-a",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},
+  {id:"stu-b",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"}
+ ];
+ const rows=buildTeacherGradebook([
+  {studentId:"stu-a",studentName:"An cũ",className:"10A0",percent:80,score:8,assignmentTitle:"Bài A"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",percent:40,score:4,assignmentTitle:"Bài B"},
+  {studentName:"Nguyễn An",className:"10A1",percent:100,score:10,assignmentTitle:"Kết quả cũ"}
+ ],roster);
+ assert.equal(rows.length,3);
+ assert.equal(rows.find(row=>row.rosterStudentId==="stu-a").count,1);
+ assert.equal(rows.find(row=>row.rosterStudentId==="stu-b").count,1);
+ const legacy=rows.find(row=>!row.registered);
+ assert.equal(legacy.count,1);
+ assert.equal(legacy.rosterStudentId,"");
+});
+
+test("student profile selects stable ID history and only uniquely matched legacy history",()=>{
+ const roster=[
+  {id:"stu-a",name:"Nguyễn An",className:"10A1"},
+  {id:"stu-b",name:"Nguyễn An",className:"10A1"}
+ ];
+ const results=[
+  {studentId:"stu-a",studentName:"An cũ",className:"10A0",percent:80,assignmentTitle:"Theo ID"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",percent:20,assignmentTitle:"ID khác"},
+  {studentName:"Nguyễn An",className:"10A1",percent:100,assignmentTitle:"Legacy mơ hồ"}
+ ];
+ const profile=buildStudentAcademicProfile(results,"Nguyễn An","10A1","stu-a",roster);
+ assert.equal(profile.attempts,1);
+ assert.equal(profile.history[0].assignmentTitle,"Theo ID");
+ const uniqueRoster=[{id:"stu-a",name:"Nguyễn An",className:"10A1"}];
+ const unique=buildStudentAcademicProfile(results,"Nguyễn An","10A1","stu-a",uniqueRoster);
+ assert.equal(unique.attempts,2);
+ assert.equal(unique.averagePercent,90);
+});
+
+test("teacher insights group results by stable ID and isolate ambiguous legacy records",()=>{
+ const roster=[
+  {id:"stu-a",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},
+  {id:"stu-b",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"}
+ ];
+ const insights=buildTeacherInsights([
+  {studentId:"stu-a",studentName:"Tên cũ",className:"Lớp cũ",percent:80,createdAt:"2026-12-01T08:00:00Z"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",percent:30,createdAt:"2026-12-01T09:00:00Z"},
+  {studentName:"Nguyễn An",className:"10A1",percent:100,createdAt:"2026-12-01T10:00:00Z"}
+ ],roster,7);
+ assert.equal(insights.students,3);
+ assert.equal(insights.studentsWithResults,3);
+ assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentId==="stu-b"),true);
+ assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentId==="stu-a"),false);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").students,2);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,2);
+});
