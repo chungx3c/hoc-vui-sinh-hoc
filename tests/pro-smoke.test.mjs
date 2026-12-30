@@ -95,6 +95,11 @@ test("progress store rejects invalid attempts and retains only 50 recent records
   assert.equal(api.saveStudentProfile({name:"Học sinh thử",grade:"Lớp 12",goal:"Ôn tập mỗi ngày"}), true);
   assert.equal(api.getStudentProfile().name, "Học sinh thử");
   assert.equal(api.getStudentProfile().grade, "Lớp 12");
+  assert.equal(api.saveStudentProfile({name:"  "+"A".repeat(80)+"  ",grade:"Lớp 99",goal:"G".repeat(130)}), true);
+  assert.equal(api.getStudentProfile().name.length, 60);
+  assert.equal(api.getStudentProfile().grade, "Lớp 10");
+  assert.equal(api.getStudentProfile().goal.length, 100);
+  assert.equal(api.saveStudentProfile({name:"Học sinh thử",grade:"Lớp 12",goal:"Ôn tập mỗi ngày"}), true);
   const failingStorage = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); } };
   const failingContext = { localStorage: failingStorage };
   vm.runInNewContext(source + "\nglobalThis.failureApi={recordActivity,getStudentProfile,saveStudentProfile};", failingContext);
