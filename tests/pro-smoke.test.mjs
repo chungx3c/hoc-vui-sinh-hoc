@@ -646,6 +646,9 @@ test("teacher roster update keeps the old record when storage write fails",()=>{
 
 test("teacher roster UI provides edit action and carries updated identity into saved results",async()=>{
  const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/id="rosterSearch"/);
+ assert.match(source,/data-roster-row/);
+ assert.match(source,/applyRosterSearch/);
  assert.match(source,/data-edit-student/);
  assert.match(source,/updateRosterStudent/);
  assert.match(source,/row\.studentId===student\.id/);
