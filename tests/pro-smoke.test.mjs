@@ -652,6 +652,11 @@ test("teacher roster UI provides edit action and carries updated identity into s
  assert.match(source,/id="rosterGradeFilter"/);
  assert.match(source,/id="rosterClassFilter"/);
  assert.match(source,/data-toggle-assignment/);
+ assert.match(source,/id="assignmentRecipients"/);
+ assert.match(source,/data-assignment-student/);
+ assert.match(source,/assignedStudentIds/);
+ assert.match(source,/renderAssignmentRecipients/);
+ assert.match(source,/học sinh được chọn/);
  assert.match(source,/item.status==="published"/);
  assert.match(source,/publishedAt:publish\?new Date\(\)\.toISOString\(\):null/);
  assert.match(source,/chưa gửi thông báo hoặc đồng bộ tới tài khoản học sinh/);
