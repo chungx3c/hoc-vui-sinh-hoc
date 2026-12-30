@@ -56,6 +56,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
       <form id="assignmentForm" class="exam-form teacher-form">
         <label>Tên bài kiểm tra<input id="assignmentTitle" required maxlength="100" value="${escapeHtml(editing?.title||"")}" placeholder="Ví dụ: Kiểm tra chương Tế bào"></label>
         <label>Lớp học<input id="assignmentClass" required maxlength="40" value="${escapeHtml(editing?.className||"")}" placeholder="Ví dụ: 10A1"></label>
+        <fieldset class="assignment-recipient-picker"><legend>Học sinh được giao (không bắt buộc)</legend><p class="exam-muted">Chọn học sinh trong lớp để ghi nhận người nhận bài. Nếu không chọn, bài được áp dụng cho cả lớp.</p><div id="assignmentRecipients"></div></fieldset>
         <label>Khối lớp<select id="assignmentGrade">${grades.map(g=>`<option ${g===grade?"selected":""}>${g}</option>`).join("")}</select></label>
         <label>Chủ đề<select id="assignmentTopic"><option>Tất cả chủ đề</option>${topics.map(t=>`<option ${editing?.topic===t?"selected":""}>${escapeHtml(t)}</option>`).join("")}</select></label>
         <label>Số câu<select id="assignmentCount"></select></label>
@@ -112,7 +113,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
       <div class="panel-title"><div><p class="eyebrow">QUẢN LÝ NỘI BỘ</p><h2>Bài kiểm tra đã soạn</h2></div><span class="tag">${assignments.length} bản nháp</span></div>
       ${assignments.length?`<div class="assignment-list">${assignments.map(item=>`
         <article class="assignment-row">
-          <div class="assignment-main"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.className)} · ${escapeHtml(item.grade)} · ${item.questions.length} câu · ${item.duration} phút</small><small>${item.dueAt?"Hạn: "+escapeHtml(new Date(item.dueAt).toLocaleString("vi-VN")):"Chưa đặt hạn"} · Tạo lúc ${escapeHtml(new Date(item.createdAt).toLocaleString("vi-VN"))}</small><small class="assignment-status">${item.status==="published"?"Đã đánh dấu giao bài (theo dõi nội bộ)":"Bản nháp"}</small></div>
+          <div class="assignment-main"><b>${escapeHtml(item.title)}</b><small>${escapeHtml(item.className)} · ${escapeHtml(item.grade)} · ${item.questions.length} câu · ${item.duration} phút · ${Array.isArray(item.assignedStudentIds)&&item.assignedStudentIds.length?item.assignedStudentIds.length+" học sinh được chọn":"Cả lớp"}</small><small>${item.dueAt?"Hạn: "+escapeHtml(new Date(item.dueAt).toLocaleString("vi-VN")):"Chưa đặt hạn"} · Tạo lúc ${escapeHtml(new Date(item.createdAt).toLocaleString("vi-VN"))}</small><small class="assignment-status">${item.status==="published"?"Đã đánh dấu giao bài (theo dõi nội bộ)":"Bản nháp"}</small></div>
           <div class="assignment-actions"><button class="secondary" data-toggle-assignment="${escapeHtml(item.id)}">${item.status==="published"?"Thu hồi về bản nháp":"Đánh dấu đã giao"}</button><button class="secondary" data-preview="${escapeHtml(item.id)}">Xem đề</button><button class="secondary" data-edit="${escapeHtml(item.id)}">Sửa</button><button class="secondary" data-export="${escapeHtml(item.id)}">Lưu JSON</button><button class="danger-button" data-delete="${escapeHtml(item.id)}" aria-label="Xóa bài kiểm tra">×</button></div>
         </article>`).join("")}</div>`:'<p class="exam-muted">Chưa có bản nháp nào. Tạo bản nháp đầu tiên ở biểu mẫu phía trên.</p>'}
     </section>
@@ -250,7 +251,15 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     topicEl.innerHTML='<option>Tất cả chủ đề</option>'+nextTopics.map(t=>`<option>${escapeHtml(t)}</option>`).join("");
     refreshOptions();
   }
-  gradeEl.addEventListener("change",refreshTopics);topicEl.addEventListener("change",refreshOptions);refreshOptions();
+  const assignmentClassInput=root.querySelector("#assignmentClass"),recipientBox=root.querySelector("#assignmentRecipients");
+  const renderAssignmentRecipients=()=>{
+    if(!recipientBox)return;
+    const className=assignmentClassInput.value.trim(),roster=readStudentRoster().filter(row=>row.className===className&&row.grade===gradeEl.value),prior=new Set(editing?.assignedStudentIds||[]);
+    recipientBox.innerHTML=roster.length?roster.map(row=>'<label class="assignment-recipient"><input type="checkbox" data-assignment-student value="'+escapeHtml(row.id)+'" '+(prior.has(row.id)?"checked":"")+'><span>'+escapeHtml(row.name)+' <small>'+escapeHtml(row.id)+'</small></span></label>').join(""):'<p class="exam-muted">Chưa có học sinh trong lớp này. Bài sẽ được lưu cho cả lớp nếu không chọn cá nhân.</p>';
+  };
+  assignmentClassInput.addEventListener("change",renderAssignmentRecipients);
+  gradeEl.addEventListener("change",()=>{refreshTopics();renderAssignmentRecipients();});
+  topicEl.addEventListener("change",refreshOptions);refreshOptions();renderAssignmentRecipients();
 
   root.querySelector("#assignmentForm").addEventListener("submit",event=>{
     event.preventDefault();
@@ -266,7 +275,7 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     const existing=editing?readAssignments().find(item=>item.id===editing.id):null;
     const unchangedPool=existing&&existing.grade===gradeEl.value&&existing.topic===topicEl.value&&existing.questions.length===Number(countEl.value)&&(existing.matrix?.type||"random")===matrixMode;
     const chosen=unchangedPool?existing.questions:questions;
-    const assignment={id:existing?.id||makeId(),title,className,grade:gradeEl.value,topic:topicEl.value,duration:Number(root.querySelector("#assignmentDuration").value),dueAt:dueAt||null,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:existing?new Date().toISOString():null,status:"draft",questionIds:chosen.map(q=>q.id),matrix:matrixMode==="cognitive"?{type:"cognitive",distribution:LEVELS.map(level=>({level,count:chosen.filter(q=>q.cognitiveLevel===level).length}))}:null,questions:chosen.map(q=>({...q,options:[...q.options]}))};
+    const assignedStudentIds=[...root.querySelectorAll("[data-assignment-student]:checked")].map(input=>input.value);const assignment={id:existing?.id||makeId(),title,className,grade:gradeEl.value,topic:topicEl.value,duration:Number(root.querySelector("#assignmentDuration").value),dueAt:dueAt||null,assignedStudentIds,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:existing?new Date().toISOString():null,status:"draft",questionIds:chosen.map(q=>q.id),matrix:matrixMode==="cognitive"?{type:"cognitive",distribution:LEVELS.map(level=>({level,count:chosen.filter(q=>q.cognitiveLevel===level).length}))}:null,questions:chosen.map(q=>({...q,options:[...q.options]}))};
     const next=existing?readAssignments().map(item=>item.id===existing.id?assignment:item):[assignment,...readAssignments()].slice(0,100);
     if(!writeAssignments(next)){window.alert("Không thể lưu bản nháp. Bộ nhớ trình duyệt có thể đã đầy.");return;}
     renderTeacherAssignments(root,assignment.id);
