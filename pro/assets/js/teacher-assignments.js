@@ -430,9 +430,9 @@ export function renderTeacherAssignments(root,previewId=null,editId=null,questio
     const progressExport=root.querySelector("#exportAssignmentProgress");
     if(progressExport)progressExport.addEventListener("click",()=>{
       const roster=readStudentRoster().filter(row=>row.grade===selected.grade&&row.className===selected.className),ids=Array.isArray(selected.assignedStudentIds)&&selected.assignedStudentIds.length?new Set(selected.assignedStudentIds):null,recipients=ids?roster.filter(row=>ids.has(row.id)):roster,results=readAnswerResults().filter(row=>row.assignmentId===selected.id),done=new Set(results.map(row=>row.studentId).filter(Boolean));
-      const quote=value=>{let text=String(value??"");if(/^[=+\\-@\\t\\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+      const quote=value=>{let text=String(value??"");if(/^[=+\-@\t\r]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
       const data=[["Mã học sinh","Họ tên","Lớp","Khối","Tiến độ"],...recipients.map(row=>[row.id,row.name,row.className,row.grade,done.has(row.id)?"Đã có kết quả chấm":"Chưa có kết quả chấm"])];
-      const csv="\\uFEFF"+data.map(row=>row.map(quote).join(",")).join("\\r\\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="tien-do-"+selected.id+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const csv="\uFEFF"+data.map(row=>row.map(quote).join(",")).join("\r\n"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="tien-do-"+selected.id+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
     const studentButton=root.querySelector("#printStudentPaper");
     if(studentButton)studentButton.addEventListener("click",()=>openPrintable(buildPrintableAssignmentHtml(selected,false)));
