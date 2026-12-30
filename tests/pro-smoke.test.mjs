@@ -649,6 +649,12 @@ test("teacher roster UI provides edit action and carries updated identity into s
  assert.match(source,/id="rosterSearch"/);
  assert.match(source,/data-roster-row/);
  assert.match(source,/applyRosterSearch/);
+ assert.match(source,/id="rosterGradeFilter"/);
+ assert.match(source,/id="rosterClassFilter"/);
+ assert.match(source,/data-grade=/);
+ assert.match(source,/data-class=/);
+ assert.match(source,/rosterGradeFilter\?\.addEventListener\("change",applyRosterSearch\)/);
+ assert.match(source,/rosterClassFilter\?\.addEventListener\("change",applyRosterSearch\)/);
  assert.match(source,/data-edit-student/);
  assert.match(source,/updateRosterStudent/);
  assert.match(source,/row\.studentId===student\.id/);
