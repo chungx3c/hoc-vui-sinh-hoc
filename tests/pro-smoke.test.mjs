@@ -258,7 +258,7 @@ test("homepage links to PRO and PRO supports keyboard/mobile navigation", async 
 import { createLocalBackup, restoreLocalBackup } from "../pro/assets/js/local-backup.mjs";
 import { buildTeacherGradebook, buildStudentAcademicProfile, filterTeacherGradebookRows, summarizeProgressPeriods, buildStudentProgressCSV } from "../pro/assets/js/teacher-gradebook.mjs";
 import { buildTeacherInsights } from "../pro/assets/js/teacher-insights.mjs";
-import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV } from "../pro/assets/js/teacher-roster.mjs";
+import { readStudentRoster, addRosterStudent, deleteRosterStudent, parseRosterCSV, previewRosterImport, updateRosterStudent, resolveRosterStudentId } from "../pro/assets/js/teacher-roster.mjs";
 import { buildPrintableAssignmentHtml, buildPrintableVersionsHtml, buildPrintableVersionAnswerKey, buildPrintableAnswerSheetsHtml } from "../pro/assets/js/print-assignment.mjs";
 import { buildExamVersions, buildVersionAnswerRows } from "../pro/assets/js/exam-versions.mjs";
 
@@ -561,4 +561,165 @@ test("student profile exposes topic progress bars and individual CSV export",asy
  assert.match(source,/buildStudentProgressCSV/);
  assert.match(source,/student-topic-progress/);
  assert.match(style,/\.student-topic-track/);
+});
+
+
+test("teacher roster CSV supports quoted commas, escaped quotes and multiline names",()=>{
+ const parsed=parseRosterCSV('\uFEFFhoten,lop,khoi\r\n"Doe, An","10A1",10\r\n"Lan ""Bé""\nNguyễn",11A2,11');
+ assert.equal(parsed.errors.length,0);
+ assert.equal(parsed.students.length,2);
+ assert.equal(parsed.students[0].name,"Doe, An");
+ assert.equal(parsed.students[0].className,"10A1");
+ assert.equal(parsed.students[1].name,'Lan "Bé"\nNguyễn');
+ assert.equal(parsed.students[1].grade,"Lớp 11");
+});
+test("teacher roster CSV rejects malformed quoting and validates field limits",()=>{
+ const malformed=parseRosterCSV('hoten,lop,khoi\n"Lan,10A1,10');
+ assert.equal(malformed.students.length,0);
+ assert.match(malformed.errors[0],/chưa đóng/);
+ const invalid=parseRosterCSV('hoten,lop,khoi\n'+("A".repeat(81))+",10A1,10\nMinh,11A1,13");
+ assert.equal(invalid.students.length,0);
+ assert.equal(invalid.errors.length,2);
+});
+test("teacher roster CSV skips blank records and accepts alternate header aliases",()=>{
+ const parsed=parseRosterCSV('name,class,grade\n\nMinh,12A1,12\n');
+ assert.deepEqual(parsed.students,[{name:"Minh",className:"12A1",grade:"Lớp 12"}]);
+ assert.deepEqual(parseRosterCSV('hoten,lop\nLan,10A1').students,[]);
+});
+
+test("teacher roster import preview marks existing and within-file duplicates",()=>{
+ const existing=[{id:"1",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"}];
+ const rows=previewRosterImport([
+  {name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},
+  {name:"Trần Bình",className:"10A1",grade:"Lớp 10"},
+  {name:"Trần Bình",className:"10A1",grade:"Lớp 10"}
+ ],existing);
+ assert.deepEqual(rows.map(row=>row.duplicate),[true,false,true]);
+ assert.deepEqual(rows.map(row=>row.selected),[false,true,false]);
+});
+test("teacher roster screen previews CSV and requires confirmation before writing",async()=>{
+ const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/Xem trước danh sách nhập/);
+ assert.match(source,/confirmRosterImport/);
+ assert.match(source,/previewRosterImport/);
+ assert.match(source,/data-roster-import/);
+});
+
+test("teacher roster updates learner details, rejects duplicates and preserves stable id",()=>{
+ const values=new Map();
+ const store={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))};
+ const first=addRosterStudent({name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},store);
+ addRosterStudent({name:"Trần Bình",className:"10A1",grade:"Lớp 10"},store);
+ const updated=updateRosterStudent(first.student.id,{name:"Nguyễn An",className:"10A2",grade:"Lớp 10"},store);
+ assert.equal(updated.ok,true);
+ assert.equal(updated.student.id,first.student.id);
+ assert.equal(readStudentRoster(store).find(row=>row.id===first.student.id).className,"10A2");
+ assert.equal(updateRosterStudent(first.student.id,{name:"Trần Bình",className:"10A1",grade:"Lớp 10"},store).ok,false);
+ assert.equal(readStudentRoster(store).length,2);
+});
+test("teacher roster update keeps the old record when storage write fails",()=>{
+ const values=new Map();
+ const readable={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value))};
+ const added=addRosterStudent({name:"Lê Minh",className:"10A1",grade:"Lớp 10"},readable);
+ assert.equal(added.ok,true);
+ const before=readStudentRoster(readable);
+ const failing={getItem:key=>values.get(key)??null,setItem:()=>{throw new Error("quota");}};
+ const result=updateRosterStudent(added.student.id,{name:"Lê Minh",className:"10A2",grade:"Lớp 10"},failing);
+ assert.equal(result.ok,false);
+ assert.deepEqual(readStudentRoster(readable),before);
+});
+
+test("teacher roster UI provides edit action and carries updated identity into saved results",async()=>{
+ const source=await read("../pro/assets/js/teacher-assignments.js");
+ assert.match(source,/data-edit-student/);
+ assert.match(source,/updateRosterStudent/);
+ assert.match(source,/row\.studentId===student\.id/);
+ assert.match(source,/studentId:resolveStudentId\(/);
+ assert.match(source,/legacyMatches/);
+});
+
+test("teacher roster resolves a stable id only for one exact normalized name and class match",()=>{
+ const roster=[{id:"stu-1",name:"Nguyễn An",className:"10A1"},{id:"stu-2",name:"Trần Bình",className:"10A1"}];
+ assert.equal(resolveRosterStudentId(roster," Nguyễn An ","10A1"),"stu-1");
+ assert.equal(resolveRosterStudentId(roster,"Nguyễn An","10A2"),"");
+ assert.equal(resolveRosterStudentId([...roster,{id:"stu-3",name:"Nguyễn An",className:"10A1"}],"Nguyễn An","10A1"),"");
+});
+
+test("gradebook separates stable student IDs and does not attach ambiguous legacy results",()=>{
+ const roster=[
+  {id:"stu-a",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},
+  {id:"stu-b",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"}
+ ];
+ const rows=buildTeacherGradebook([
+  {studentId:"stu-a",studentName:"An cũ",className:"10A0",percent:80,score:8,assignmentTitle:"Bài A"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",percent:40,score:4,assignmentTitle:"Bài B"},
+  {studentName:"Nguyễn An",className:"10A1",percent:100,score:10,assignmentTitle:"Kết quả cũ"}
+ ],roster);
+ assert.equal(rows.length,3);
+ assert.equal(rows.find(row=>row.rosterStudentId==="stu-a").count,1);
+ assert.equal(rows.find(row=>row.rosterStudentId==="stu-b").count,1);
+ const legacy=rows.find(row=>!row.registered);
+ assert.equal(legacy.count,1);
+ assert.equal(legacy.rosterStudentId,"");
+});
+
+test("student profile selects stable ID history and only uniquely matched legacy history",()=>{
+ const roster=[
+  {id:"stu-a",name:"Nguyễn An",className:"10A1"},
+  {id:"stu-b",name:"Nguyễn An",className:"10A1"}
+ ];
+ const results=[
+  {studentId:"stu-a",studentName:"An cũ",className:"10A0",percent:80,assignmentTitle:"Theo ID"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",percent:20,assignmentTitle:"ID khác"},
+  {studentName:"Nguyễn An",className:"10A1",percent:100,assignmentTitle:"Legacy mơ hồ"}
+ ];
+ const profile=buildStudentAcademicProfile(results,"Nguyễn An","10A1","stu-a",roster);
+ assert.equal(profile.attempts,1);
+ assert.equal(profile.history[0].assignmentTitle,"Theo ID");
+ const uniqueRoster=[{id:"stu-a",name:"Nguyễn An",className:"10A1"}];
+ const unique=buildStudentAcademicProfile(results,"Nguyễn An","10A1","stu-a",uniqueRoster);
+ assert.equal(unique.attempts,2);
+ assert.equal(unique.averagePercent,90);
+});
+
+test("teacher insights group results by stable ID and isolate ambiguous legacy records",()=>{
+ const roster=[
+  {id:"stu-a",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"},
+  {id:"stu-b",name:"Nguyễn An",className:"10A1",grade:"Lớp 10"}
+ ];
+ const insights=buildTeacherInsights([
+  {studentId:"stu-a",studentName:"Tên cũ",className:"Lớp cũ",percent:80,createdAt:"2026-12-01T08:00:00Z"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",percent:30,createdAt:"2026-12-01T09:00:00Z"},
+  {studentName:"Nguyễn An",className:"10A1",percent:100,createdAt:"2026-12-01T10:00:00Z"}
+ ],roster,7);
+ assert.equal(insights.students,3);
+ assert.equal(insights.studentsWithResults,3);
+ assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentId==="stu-b"),true);
+ assert.equal(insights.alerts.some(row=>row.type==="low"&&row.studentId==="stu-a"),false);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").students,3);
+ assert.equal(insights.classes.find(row=>row.className==="10A1").withResults,3);
+});
+
+test("teacher report exports stable student IDs and scopes duplicate-name alerts by ID",()=>{
+ const rows=[
+  {rosterStudentId:"stu-a",studentName:"Nguyễn An",className:"10A1",grade:"Lớp 10",registered:true,count:1,averageScore:8,averagePercent:80,bestPercent:80,assignments:[]},
+  {rosterStudentId:"stu-b",studentName:"Nguyễn An",className:"10A1",grade:"Lớp 10",registered:true,count:1,averageScore:4,averagePercent:40,bestPercent:40,assignments:[]}
+ ];
+ const insights={classes:[{className:"10A1",students:2,withResults:2,coveragePercent:100,attempts:2,averagePercent:60}],alerts:[
+  {studentId:"stu-a",studentName:"Nguyễn An",className:"10A1",message:"Cảnh báo A"},
+  {studentId:"stu-b",studentName:"Nguyễn An",className:"10A1",message:"Cảnh báo B"}
+ ]};
+ const csv=buildTeacherReportCSV(rows,"Lớp 10","2026-12-28");
+ assert.match(csv,/"Mã học sinh"/);
+ assert.match(csv,/"stu-a"/);
+ assert.match(csv,/"stu-b"/);
+ const html=buildPrintableTeacherReport({rows,insights,scope:"10A1",generatedAt:"28/12/2026"});
+ assert.match(html,/Mã học sinh/);
+ assert.match(html,/stu-a/);
+ assert.match(html,/stu-b/);
+ assert.match(html,/Cảnh báo A/);
+ assert.match(html,/Cảnh báo B/);
+ const scoped=buildPrintableTeacherReport({rows:[rows[0]],insights,scope:"10A1",generatedAt:"28/12/2026"});
+ assert.match(scoped,/Cảnh báo A/);
+ assert.doesNotMatch(scoped,/Cảnh báo B/);
 });

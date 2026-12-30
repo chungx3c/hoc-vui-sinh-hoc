@@ -302,3 +302,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .student-topic-track i{display:block;height:100%;border-radius:inherit;background:#39835f}
 .student-profile-export{margin-top:12px}
 @media(max-width:600px){.student-topic-progress{grid-template-columns:1fr}.student-topic-progress>small{grid-column:1}}
+
+/* Inline student profile editor: readable on desktop and stacked on mobile. */
+.roster-edit-form{grid-template-columns:repeat(3,minmax(0,1fr));padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+.roster-edit-form h3,.roster-edit-form>p{grid-column:1/-1;margin:0}
+.roster-edit-form>p{font-size:12px}
+.roster-edit-form button{min-height:40px}
+@media(max-width:760px){.roster-edit-form{grid-template-columns:1fr;gap:10px}.roster-edit-form h3,.roster-edit-form>p{grid-column:1}.roster-edit-form button{width:100%}}
