@@ -663,7 +663,7 @@ test("teacher roster UI provides edit action and carries updated identity into s
  assert.match(source,/id="assignmentProgressFilter"/);
  assert.match(source,/data-progress-status/);
  assert.match(source,/id="exportAssignmentProgress"/);
- assert.match(source,/tien-do-\+selected.id/);
+ assert.match(source,/tien-do-"\+selected\.id/);
  assert.match(source,/renderAssignmentRecipients/);
  assert.match(source,/học sinh được chọn/);
  assert.match(source,/item.status==="published"/);
